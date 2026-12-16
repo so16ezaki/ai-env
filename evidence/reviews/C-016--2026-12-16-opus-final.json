@@ -1,0 +1,12 @@
+{
+ "claim": "C-016",
+ "claim_sha256": "4a9a527d1850f3408cf82ae4e4dfb5c48c2921c1e18cbcf0d59c033b18bb7ef4",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2603.18652 : '21 contemporary PDF parsers' / 'reveals significant performance disparities' / 'synthetically generated PDFs' : anchor・件数・合成文書とも一致",
+  "https://arxiv.org/abs/2608.07943 : 'images mitigate parser errors, while extracted text reduces dependence on visual resolution' : anchor一致。評価は MMLongBench-Doc（一般の長い文書）: 限界節と整合"
+ ],
+ "note": "規則行: kit/skills/doc-grounded-change/SKILL.md:31『表・ビット配置・タイミング図は画像で見てから image_checked を真にする。見ていないのに真にしない』[C-016] = 支持（マイコン資料で測っていない点は主張側で開示済み）。"
+}

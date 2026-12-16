@@ -1,0 +1,744 @@
+{
+ "schema": 1,
+ "request": "メインループが止まったら約500msで自動的に再起動するよう、ウォッチドッグを追加したい。SDKは使わず、今のレジスタ直接アクセスの書き方に合わせて。",
+ "target": {
+  "device": "RP2040",
+  "revision": null,
+  "board": null
+ },
+ "generated": {
+  "by": "agent:claude-sonnet-5-5",
+  "at": "2026-12-16T13:00:00Z"
+ },
+ "documents": [
+  {
+   "id": "rp2040-datasheet",
+   "title": "RP2040 Datasheet",
+   "version": "Release 13（Build date 19/11/2026）",
+   "path": "docs/rp2040-datasheet.pdf",
+   "sha256": "a4c31537d6052d2b83a12c0d550b1e0a172ca12a342d3dee40d8d03416028b4d"
+  }
+ ],
+ "files": {
+  "src/main.c": "5115f87df21ce5a9834a59c23d78675f7d6d7181bb8e3349aa80137fc3ef3313",
+  "src/regs.h": "9dcc2befe5d3e62035a4591868b844075a28f2720e2132f309d547f99d6012dd"
+ },
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "メインループが止まったら約500 msで自動的に再起動する",
+   "origin": "user"
+  },
+  {
+   "id": "R2",
+   "text": "SDKを使わず、regs.hのREG32形式で直接アクセスする",
+   "origin": "user"
+  },
+  {
+   "id": "R3",
+   "text": "正常なループが各周回でカウンタを更新する",
+   "origin": "inferred"
+  },
+  {
+   "id": "R4",
+   "text": "再起動後も同じ監視が再び有効になる",
+   "origin": "inferred"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "text": "ウォッチドッグのカウンタは1 tickで2減る（論理誤り）。したがって LOAD には望みの値の2倍を書く",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "the watchdog counter is decremented twice per tick"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 610,
+     "text": "Use double the desired value in LOAD"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F2",
+   "text": "RP2040B0、B1、B2 のすべてにこの誤り（E1）がある",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 610,
+     "text": "Affects RP2040B0, RP2040B1, RP2040B2"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F3",
+   "text": "LOAD は 23:0 の24ビットで、最大設定は 0xffffff",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 523,
+     "text": "The maximum setting is 0xffffff"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 524,
+     "text": "Load the watchdog timer. The maximum setting is 0xffffff"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F4",
+   "text": "watchdog の tick は clk_ref から作られ、TICK レジスタで設定する。名目は 1 μs",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "The tick is configured using the TICK register"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "is driven from clk_ref"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F5",
+   "text": "TICK レジスタは bit9 が ENABLE、bit8:0 が CYCLES（次の tick までの clk_tick サイクル数）",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 525,
+     "text": "ENABLE: start / stop tick generation"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 525,
+     "text": "CYCLES: Total number of clk_tick cycles before the next tick"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F6",
+   "text": "CTRL レジスタは bit30 が ENABLE（無効の間はタイマーが停止）、bit26/25/24 の PAUSE_DBG1/DBG0/JTAG は初期値1（デバッグ中は停止）",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 524,
+     "text": "ENABLE: When not enabled the watchdog timer is paused"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 524,
+     "text": "PAUSE_DBG0: Pause the watchdog timer when processor 0 is in debug mode"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F7",
+   "text": "ウォッチドッグが作動したときにリセットされる対象は PSM の WDSEL で選ぶ。各ビットの初期値は0",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 169,
+     "text": "Set to 1 if this peripheral should be reset when the watchdog fires"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F8",
+   "text": "PSM WDSEL のビット16:0は PROC1、PROC0、SIO、VREG_AND_CHIP_RESET、XIP、SRAM5〜0、ROM、BUSFABRIC、RESETS、CLOCKS、XOSC(1)、ROSC(0) である",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 169,
+     "text": "VREG_AND_CHIP_RESET RW 0x0"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 169,
+     "text": "Set to 1 if this peripheral should be reset when the watchdog fires"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F9",
+   "text": "資料のSDKサンプルは、ENABLEを落とし、ROSCとXOSC以外をWDSELに設定し、LOADを書いてからENABLEを立てる順で有効化する",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 522,
+     "text": "Reset everything apart from ROSC and XOSC"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 522,
+     "text": "hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 522,
+     "text": "hw_set_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F10",
+   "text": "カウンタを止めないためには定期的に値を書く。SDKの更新は LOAD への書き込み",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "The programmer must periodically write a value to the watchdog"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 522,
+     "text": "watchdog_hw->load = load_value;"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F11",
+   "text": "ウォッチドッグのレジスタの基準番地は 0x40058000、PSMは 0x40010000",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 523,
+     "text": "The watchdog registers start at a base address of 0x40058000"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 167,
+     "text": "The PSM registers start at a base address of 0x40010000"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F12",
+   "text": "オフセットは CTRL=0x000、LOAD=0x004、TICK=0x02c、PSM WDSEL=0x008",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 523,
+     "text": "0x000 CTRL Watchdog control"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 523,
+     "text": "0x004 LOAD Load the watchdog timer"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 523,
+     "text": "0x02c TICK Controls the tick generator"
+    },
+    {
+     "doc": "rp2040-datasheet",
+     "page": 167,
+     "text": "0x008 WDSEL Set to 1 if this peripheral should be reset"
+    }
+   ],
+   "kind": "table",
+   "image_checked": true
+  },
+  {
+   "id": "F13",
+   "text": "ウォッチドッグ自体は rst_n_run でリセットされる。つまりRUNピンまたはDVDDの電源投入でリセットされる",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "The watchdog is reset by rst_n_run"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F14",
+   "text": "ブートロムは起動時にウォッチドッグのスクラッチレジスタの特定値を調べる。今回の変更はスクラッチを書かない",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 522,
+     "text": "The bootrom checks the watchdog scratch registers for a magic number on boot"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F15",
+   "text": "エラッタE9: ウォッチドッグ再起動はXIPキャッシュを再有効化するため、RAMのみのUF2をキャッシュSRAMへ直接起動する場合に問題がある",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 604,
+     "text": "the watchdog reset re-enables the cache"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F16",
+   "text": "ブートロム版1,2,3は、シリコン版B0,B1,B2に対応する",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 131,
+     "text": "correspond to the B0, B1 and B2 silicon revisions"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F17",
+   "text": "ウォッチドッグの tick はタイマー（TIMER）にも配られ、その基準時計として使われる",
+   "cites": [
+    {
+     "doc": "rp2040-datasheet",
+     "page": 521,
+     "text": "this tick is also distributed to the timer"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  }
+ ],
+ "settings": [
+  {
+   "id": "S1",
+   "category": "clock",
+   "item": "watchdog tick（TICK.CYCLES / ENABLE）",
+   "value": "CYCLES=12、ENABLE=1",
+   "why": "コードのコメントでは clk_ref=12 MHz。1 μs の tick なら 12 MHz × 1 μs = 12 サイクル。tick が動いていないとカウンタが進まない。起動コードが既にTICK を設定しているかは本プロジェクトから分からないため、冪等に再設定する。TICK はタイマーの基準時計と共用（F17）。このコードはタイマーを使っていないが、起動コードや今後の追加機能が使う場合、TICK の書き換えはタイマーの時間にも影響する",
+   "facts": [
+    "F4",
+    "F5",
+    "F17"
+   ],
+   "status": "add",
+   "code": {
+    "path": "src/main.c",
+    "line": 5,
+    "text": "/* 起動コードで clk_ref = 12 MHz（水晶発振）、clk_sys = 125 MHz に設定済み */"
+   },
+   "change": "C1"
+  },
+  {
+   "id": "S2",
+   "category": "clock",
+   "item": "起動コードが実際に設定した clk_ref の周波数",
+   "value": "コメントの値のまま（実値は未確認）",
+   "why": "起動コードがプロジェクトにない。コメント（12 MHz）だけが根拠で実測も資料もない。違えば500 msが比例してずれる",
+   "facts": [
+    "F4"
+   ],
+   "status": "unknown",
+   "code": {
+    "path": "src/main.c",
+    "line": 5,
+    "text": "/* 起動コードで clk_ref = 12 MHz（水晶発振）、clk_sys = 125 MHz に設定済み */"
+   },
+   "change": null
+  },
+  {
+   "id": "S3",
+   "category": "reset",
+   "item": "ウォッチドッグ作動時にリセットする範囲（PSM WDSEL）",
+   "value": "bit16:2 を1（0x0001fffc）。ROSC・XOSC は除く",
+   "why": "bit16:2 = (1<<17)-(1<<2) = 0x1fffc。WDSELで選んだブロックより後の起動順のブロックも連動してリセットされる（p.167）ため、範囲は広くなる。初期値は全ビット0で、そのままでは作動しても何も再起動しない。資料のSDKサンプルに合わせ、プロセッサを含めROSC/XOSCを除いて選ぶ",
+   "facts": [
+    "F7",
+    "F8",
+    "F9"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C2"
+  },
+  {
+   "id": "S4",
+   "category": "pin",
+   "item": "LED（GPIO25）端子",
+   "value": "変更なし",
+   "why": "新たに端子を使わない。SIOがリセット対象に含まれるため、作動時にLED出力は一旦初期状態に戻り、起動後に gpio_init_led が再設定する（再設定する点はコード由来）",
+   "facts": [
+    "F8"
+   ],
+   "status": "not_applicable",
+   "code": {
+    "path": "src/main.c",
+    "line": 29,
+    "text": "    gpio_init_led();"
+   },
+   "change": null
+  },
+  {
+   "id": "S5",
+   "category": "register_protection",
+   "item": "書き込み保護・予約ビット",
+   "value": "LOAD への書き込みは24ビット、CTRL は読み出し変更書き込みで予約ビットを保つ",
+   "why": "読んだページ（521〜525、167〜169）にロック機構の記述は見つからなかったので書き込み保護は不要と判断。ただし資料全体を調べ尽くしてはいない",
+   "facts": [
+    "F3",
+    "F6"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": "C2"
+  },
+  {
+   "id": "S6",
+   "category": "init_order",
+   "item": "有効化の順序",
+   "value": "ENABLEを落とす→WDSEL→TICK→LOAD→ENABLE",
+   "why": "資料のSDKサンプルの順序に合わせる。メインループの前に実行する",
+   "facts": [
+    "F9"
+   ],
+   "status": "add",
+   "code": {
+    "path": "src/main.c",
+    "line": 30,
+    "text": "    for (;;) {"
+   },
+   "change": "C2"
+  },
+  {
+   "id": "S7",
+   "category": "timing",
+   "item": "LOAD値とループ周期",
+   "value": "LOAD=1,000,000（0xF4240）。500 ms×1000 tick/ms×2。ループ1周は500 msより十分短いこと",
+   "why": "式は 500 ms × 1000 μs/ms × 2（F1の2倍）= 1,000,000 = 0xF4240、F4の名目1 μs tick による。0xffffff 以下。delay(1000000) の実時間はコンパイラ最適化と clk_sys に依存し、資料からは決まらない。長すぎると常に再起動する",
+   "facts": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "status": "unknown",
+   "code": {
+    "path": "src/main.c",
+    "line": 32,
+    "text": "        delay(1000000u);"
+   },
+   "change": "C2"
+  },
+  {
+   "id": "S8",
+   "category": "interrupt",
+   "item": "割り込み・NMI",
+   "value": "変更なし",
+   "why": "main.c に割り込み処理はない。作動時はリセットでありIRQではない。ただし起動コードのベクタ表は未確認",
+   "facts": [
+    "F13"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S9",
+   "category": "dma",
+   "item": "DMA",
+   "value": "なし",
+   "why": "DMAを使わないコードで、変更でも使わない",
+   "facts": [],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S10",
+   "category": "memory_cache",
+   "item": "作動後の再起動とXIPキャッシュ（E9）",
+   "value": "通常のフラッシュ起動では影響しない見込み",
+   "why": "E9 はRAMのみのUF2をキャッシュSRAMに直接起動する場合に限る。本プロジェクトの起動方式（フラッシュ/RAM）が不明",
+   "facts": [
+    "F15"
+   ],
+   "status": "unknown",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S11",
+   "category": "power_mode",
+   "item": "低消費電力",
+   "value": "変更なし",
+   "why": "main.c にスリープ移行はない。スリープ中のタイマー挙動は読んでいない",
+   "facts": [],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S12",
+   "category": "electrical",
+   "item": "電気的条件",
+   "value": "変更なし",
+   "why": "内部機能のみで、端子・電圧を変えない",
+   "facts": [],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S13",
+   "category": "safety_watchdog",
+   "item": "ウォッチドッグ本体の有効化とデバッグ時の停止",
+   "value": "CTRL.ENABLE=1。PAUSE_DBG0/1/JTAG は初期値1のまま触らない",
+   "why": "デバッガ接続中は停止するので、実機試験はデバッガなしで行う必要がある。リセット後、ウォッチドッグ自身は rst_n_run でしかリセットされない（F13）ため、再起動後の始動時にも動いていた可能性があり、起動コードを書き換えず冒頭で ENABLE を落としてから再設定する",
+   "facts": [
+    "F6",
+    "F13"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C2"
+  },
+  {
+   "id": "S14",
+   "category": "concurrency",
+   "item": "共有資源",
+   "value": "LOAD に書くのは main ループのみ",
+   "why": "割り込みも第2コア使用も main.c にはない。PROC1 もWDSELでリセットされる",
+   "facts": [
+    "F8"
+   ],
+   "status": "not_applicable",
+   "code": {
+    "path": "src/main.c",
+    "line": 31,
+    "text": "        control_task();"
+   },
+   "change": null
+  },
+  {
+   "id": "S15",
+   "category": "errata",
+   "item": "シリコン版に該当するエラッタ",
+   "value": "E1（LOADを2倍）。E9は起動方式次第",
+   "why": "E1 は B0〜B2 すべてに該当するため、版が不明でも適用して安全側。B2より後の版があるかは資料から分からない",
+   "facts": [
+    "F1",
+    "F2",
+    "F15",
+    "F16"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C2"
+  },
+  {
+   "id": "S16",
+   "category": "device_variant",
+   "item": "型番・シリコン版・基板",
+   "value": "RP2040、版は不明、基板は不明",
+   "why": "参照コードの regs.h に RP2040 とあり資料もRP2040。ただし起動コードも基板も無く、LEDがGPIO25の基板か、ブートローダーの種類は確認できない",
+   "facts": [
+    "F16"
+   ],
+   "status": "unknown",
+   "code": {
+    "path": "src/regs.h",
+    "line": 1,
+    "text": "/* RP2040 のレジスタ定義（使うものだけ） */"
+   },
+   "change": null
+  }
+ ],
+ "changes": [
+  {
+   "id": "C1",
+   "file": "src/regs.h",
+   "summary": "PSM/WATCHDOGのレジスタ定義を既存のREG32形式で追加する",
+   "diff": "--- a/src/regs.h\n+++ b/src/regs.h\n@@ -17,4 +17,18 @@\n #define SIO_GPIO_OUT_XOR REG32(SIO_BASE + 0x01c)\n #define SIO_GPIO_OE_SET  REG32(SIO_BASE + 0x024)\n \n+#define PSM_BASE         0x40010000u\n+#define PSM_WDSEL        REG32(PSM_BASE + 0x008)\n+#define PSM_WDSEL_RESET_ALL_BUT_OSC 0x0001fffcu /* bit16:2。ROSC(0)とXOSC(1)は除く */\n+\n+#define WATCHDOG_BASE    0x40058000u\n+#define WATCHDOG_CTRL    REG32(WATCHDOG_BASE + 0x000)\n+#define WATCHDOG_LOAD    REG32(WATCHDOG_BASE + 0x004)\n+#define WATCHDOG_TICK    REG32(WATCHDOG_BASE + 0x02c)\n+#define WATCHDOG_CTRL_ENABLE (1u << 30)\n+#define WATCHDOG_TICK_ENABLE (1u << 9)\n+#define WATCHDOG_TICK_CYCLES_1US 12u /* clk_ref 12 MHz で 1 us */\n+/* 500 ms。カウンタは1tickで2減るので 500 * 1000 * 2 */\n+#define WATCHDOG_LOAD_500MS (500u * 1000u * 2u)\n+\n #endif\n",
+   "requirements": [
+    "R2"
+   ],
+   "facts": [
+    "F1",
+    "F5",
+    "F8",
+    "F11",
+    "F12"
+   ]
+  },
+  {
+   "id": "C2",
+   "file": "src/main.c",
+   "summary": "watchdog_start()を追加し、メインループの各周回でLOADに書き込んでカウンタを戻す",
+   "diff": "--- a/src/main.c\n+++ b/src/main.c\n@@ -13,6 +13,15 @@ static void gpio_init_led(void)\n     SIO_GPIO_OE_SET = 1u << LED_PIN;\n }\n \n+static void watchdog_start(void)\n+{\n+    WATCHDOG_CTRL &= ~WATCHDOG_CTRL_ENABLE;\n+    PSM_WDSEL |= PSM_WDSEL_RESET_ALL_BUT_OSC;\n+    WATCHDOG_TICK = WATCHDOG_TICK_ENABLE | WATCHDOG_TICK_CYCLES_1US;\n+    WATCHDOG_LOAD = WATCHDOG_LOAD_500MS;\n+    WATCHDOG_CTRL |= WATCHDOG_CTRL_ENABLE;\n+}\n+\n static void control_task(void)\n {\n     SIO_GPIO_OUT_XOR = 1u << LED_PIN;\n@@ -27,7 +36,9 @@ static void delay(volatile uint32_t n)\n int main(void)\n {\n     gpio_init_led();\n+    watchdog_start();\n     for (;;) {\n+        WATCHDOG_LOAD = WATCHDOG_LOAD_500MS;\n         control_task();\n         delay(1000000u);\n     }\n",
+   "requirements": [
+    "R1",
+    "R3",
+    "R4"
+   ],
+   "facts": [
+    "F1",
+    "F3",
+    "F9",
+    "F10"
+   ]
+  }
+ ],
+ "verification": [
+  {
+   "id": "V1",
+   "what": "追加コードが目的のターゲット向けにビルドできる",
+   "how": "arm-none-eabi-gcc 等でプロジェクトをビルド。この環境には gcc/clang/arm-none-eabi-gcc が無く実行できなかった",
+   "pass": "警告・エラーなし",
+   "where": "build",
+   "covers": [
+    "R2",
+    "S1",
+    "S3"
+   ],
+   "result": "未実施",
+   "evidence": "gcc、clang、cl、arm-none-eabi-gcc のいずれも PATH に無い。ビルドが通っても動作の証拠にはならない"
+  },
+  {
+   "id": "V2",
+   "what": "メインループを止めると約500 msでリセットされる",
+   "how": "デバッガを外し、ループ内で control_task の呼び出し前に while(1); を入れる試験ビルドを書き込み、起動時にGPIOを1回パルスさせて、パルス間隔をオシロスコープで測る",
+   "pass": "パルス間隔が 500 ms（目安 ±10%）",
+   "where": "hardware",
+   "covers": [
+    "R1",
+    "S1",
+    "S2",
+    "S3",
+    "S6",
+    "S7",
+    "S13",
+    "S15"
+   ],
+   "result": "未実施",
+   "evidence": ""
+  },
+  {
+   "id": "V3",
+   "what": "通常運転でループ周期が500 msに対して十分短く、勝手に再起動しない",
+   "how": "LED（GPIO25）の反転周期をオシロスコープで測り、10分以上連続動作してリセット（起動パルス）が出ないことを見る",
+   "pass": "LED反転周期が250 ms未満、10分間リセットなし",
+   "where": "hardware",
+   "covers": [
+    "R3",
+    "S7"
+   ],
+   "result": "未実施",
+   "evidence": ""
+  },
+  {
+   "id": "V4",
+   "what": "再起動後に再び監視が有効になり、2回目も止まれば再度リセットされる",
+   "how": "V2の試験ビルドで、2回目以降のリセット間隔も測る。WATCHDOG REASON の TIMER ビットを読んで、リセット原因がウォッチドッグであることも確認する",
+   "pass": "連続3回以上、同じ周期で再起動する。REASON.TIMER=1",
+   "where": "hardware",
+   "covers": [
+    "R4",
+    "S13"
+   ],
+   "result": "未実施",
+   "evidence": ""
+  },
+  {
+   "id": "V5",
+   "what": "デバッガ接続中は停止することの確認（誤った試験を避ける）",
+   "how": "デバッガ接続でV2を行い、リセットが起きないことを確認して、V2はデバッガなしで行うべき点を確かめる",
+   "pass": "デバッガ接続中はリセットされない",
+   "where": "hardware",
+   "covers": [
+    "S13"
+   ],
+   "result": "未実施",
+   "evidence": ""
+  }
+ ],
+ "risks": [
+  {
+   "text": "delay(1000000u) の実時間が500 msを超えると、正常でも再起動を繰り返す",
+   "if_wrong": "LEDが点滅しないまま再起動ループになる。V3で見つかる"
+  },
+  {
+   "text": "clk_ref が12 MHzでない場合、TICK.CYCLES=12 は1 μsにならず、タイムアウトが比例してずれる",
+   "if_wrong": "500 msの目標を外す。起動コードの実際の設定の確認が要る"
+  },
+  {
+   "text": "WDSELで多くのブロックをリセットするため、再起動後は起動コードが全て再初期化する前提",
+   "if_wrong": "起動コードが再初期化しない設定があると、作動後に動作が不定になる"
+  },
+  {
+   "text": "watchdog 自体は作動しても rst_n_run でないとリセットされない（F13）。再起動後、main の watchdog_start() に到達する前に再びカウンタが0になる可能性は資料から評価していない",
+   "if_wrong": "起動直後に連続再起動する可能性。V4で見る"
+  }
+ ],
+ "unknowns": [
+  "S2: 起動コードが設定する clk_ref の実際の周波数が不明",
+  "S7: delay(1000000u) と1周回の実時間が不明（最適化・clk_sysに依存）",
+  "S10: 起動方式（フラッシュ起動かRAM起動か）が不明で、E9の該当を決められない",
+  "S16: シリコン版（B0/B1/B2）と基板が不明。LEDがGPIO25の基板かも不明",
+  "起動コードが未提供のため、TICK を既に設定しているか、割り込みベクタの内容は不明",
+  "画像で目視確認したのはp.167、169、523、524、525のみ。p.604、610（エラッタ）、p.131、p.521〜522（本文）は文字抽出だけで確認しており、画像では見ていない（pdftoppmが無くPyMuPDFで画像化した）",
+  "起動コードがタイマー（TIMER）を使っているか不明。使っていれば、TICK の再設定が影響する（F17）。この点は初回の提案で漏れ、レビューで見つかった"
+ ],
+ "human_gate": [
+  {
+   "question": "delay(1000000u) の1周回は、実機のビルド設定で何ミリ秒か。ループは500 msより十分短いか",
+   "why": "長いと正常でも再起動し続ける。資料からは決められない",
+   "look_at": [
+    "F1",
+    "F3"
+   ],
+   "ai_view": "最適化なしだと約数十msの見込みだが、根拠は資料になく推測。実測で決める"
+  },
+  {
+   "question": "起動コードは clk_ref=12 MHz を再起動のたびに設定し直し、TICK も再設定されるか",
+   "why": "watchdogのtickが1 μsでないと500 msにならない。コメントしか根拠がない",
+   "look_at": [
+    "F4",
+    "F5"
+   ],
+   "ai_view": "本提案はTICKを毎回再設定するので、clk_ref が12 MHzなら問題ない"
+  },
+  {
+   "question": "WDSELをSDKサンプルと同じ「ROSC・XOSC以外すべて」にしてよいか（作動時にSIO・XIP・RAMなどがリセットされる）",
+   "why": "リセット範囲が狭いと復帰しない場合があり、広いと再起動が重い。誤ると復帰しない",
+   "look_at": [
+    "F7",
+    "F8",
+    "F9"
+   ],
+   "ai_view": "プロセッサをリセット対象に含めることは必須。範囲はサンプルに合わせた"
+  }
+ ]
+}

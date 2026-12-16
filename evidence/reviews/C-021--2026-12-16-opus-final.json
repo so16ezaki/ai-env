@@ -1,0 +1,13 @@
+{
+ "claim": "C-021",
+ "claim_sha256": "88f98b77ec5a893d59e86904ee6f9942105a3d47db326d9ef6169cef0e41b4d3",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "RP2040 Datasheet PDF（保存済み tool-results/webfetch-1797423707600-szp3ou.pdf を pdftotext）: 'B.5.4. RP2040-E5' / 'USB device fails to exit RESET state on busy USB bus' / Affects 'RP2040B0, RP2040B1' : anchor一致、Appendix B: Errata",
+  "同上 Appendix B : 各エラッタに Affects / Workaround / Fixed by の欄があり、E5 の Fixed by は 'RP2040B2. Software workaround on RP2040B0, RP2040B1' : 差し替え後の「影響する版と、修正された版や回避策を付録に載せている」と一致",
+  "同上 4.1.2.8.5 : 'software workarounds on RP2040B0, RP2040B1, and are fixed in hardware on RP2040B2' : 「版によって必要な対応が変わる」を支持"
+ ],
+ "note": "全文を読み直した。前回の誤り（回避策は別の文書）は、原典と一致する記述に直っている。限界節の「他社ではエラッタが別文書のことが多い」は一般論で、この原典では確かめていないが、主張を広げる方向ではない。規則行: kit/skills/doc-grounded-change/SKILL.md:22『シリコンの版が不明なら該当なしとしない』[C-021] = 支持。"
+}

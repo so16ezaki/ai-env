@@ -1,0 +1,15 @@
+{
+ "claim": "C-019",
+ "claim_sha256": "50ca28c392b98203adb4811eddf416e7982b1fa3a8e5029728ed21ac65620314",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2102.09692 : 'cognitive forcing significantly reduced overreliance' / 'least favorable subjective ratings to the designs that reduced the overreliance the most' / Need for Cognition の高い人ほど効果 : anchor・論拠・限界とも一致",
+  "https://www.anthropic.com/research/AI-assistance-coding-skills : 'not all AI-reliance is the same' は Conclusion 節、使い方別の群（generation-then-comprehension n=2 で高得点群、86%）は Results 節 : locator 'Results, Conclusion' と一致",
+  "同上 : 群の大きさ n=2〜7、'Our sample was relatively small' : 「1群が数人」と一致",
+  "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html : 'These negative learning effects are largely mitigated by the safeguards in GPT Tutor.' : anchor一致",
+  "https://arxiv.org/abs/2409.09047 : 'we find no effect of LLMs on overall learning outcomes'、使い方（代替/補完）で差 : 一致"
+ ],
+ "note": "全文を読み直した。前回の軽微な指摘（locator 'Results' と anchor の節の不一致）は 'Results, Conclusion' に直っている。本文はほかに変わっておらず、原典と一致する。推論であることを限界節で明示している。主張の「1〜2分」「飛ばしたことを残す」は原典からは出ない運用上の細目だが、主張の中で根拠付きとは言っていない。厳密にするなら「時間の目安は運用上の判断」と添えるとよい。実害は小さい。規則行: kit/AGENTS.template.md:38 [C-018][C-019] = 支持（「1問だけ」「手がかりを先に」は運用上の詳細）。kit/skills/keep-judgement/SKILL.md:55 [C-019] = 支持。"
+}

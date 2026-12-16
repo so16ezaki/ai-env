@@ -1,0 +1,13 @@
+{
+ "claim": "C-014",
+ "claim_sha256": "78fa1948a47d22df1e4d95e0531611165faea285702ba49a7eafa4a6d7e04744",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2304.09848 : 'frequently contain unsupported statements and inaccurate citations' : anchor一致",
+  "https://arxiv.org/abs/2304.09848 : '51.5% of generated sentences are fully supported by citations' / '74.5% of citations support their associated sentence' : 一致",
+  "https://arxiv.org/abs/2304.09848 : 対象は Bing Chat, NeevaAI, perplexity.ai, YouChat の4つの生成検索エンジン（人手評価）: 限界節「2023年の一般的なWeb検索」と整合"
+ ],
+ "note": "数字・対象・限界とも原典どおり。規則行: kit/AGENTS.template.md:33『引用は原典を開いて確かめる。開けなければ未確認』[C-008][C-014] = 支持。kit/AGENTS.template.md:45 [C-011][C-014]（問題側の根拠と明示）= 支持。kit/skills/doc-grounded-change/SKILL.md:45『照合が示すのは語句がそのページにあることだけで、主張を支えるかは別に確かめる』[C-014] = 支持。"
+}

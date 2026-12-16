@@ -1,0 +1,13 @@
+{
+ "claim": "C-012",
+ "claim_sha256": "34d79fc1ef0911a5c504af69d2f77e3db3444da64c26c98f1f9db6343d1dde0f",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://www.w3.org/TR/prov-overview/ : アンカー 'which can be used to form assessments about its quality' : 抄録に逐語であり（'quality, reliability or trustworthiness'）",
+  "同 : 定義 : 'information about entities, activities, and people involved in producing a piece of data or thing' : 論拠の『実体・活動・人』と一致",
+  "同 : 文書の位置づけ : 'W3C Working Group Note 30 April 2013'、'a non-normative overview' : 限界の『規範文書ではなく解説』と一致"
+ ],
+ "note": "主張の『どのモデルや人が、いつ、誰が確認したか』は PROV の考え方の具体化で、限界で『形式には準拠せず考え方だけを使う』と断っている。規則: kit/AGENTS.template.md:44『後の判断を左右する結論は evidence-audit スキルで records/ に残す』[C-012] は支持（補足: 主張は『成果物ごとに』来歴を残すで、規則は対象を結論に絞る分だけ狭い。広げすぎでも逆でもない。records/ と memo/ の分け方は運用上の判断）。"
+}

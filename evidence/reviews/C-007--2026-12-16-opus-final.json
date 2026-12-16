@@ -1,0 +1,16 @@
+{
+ "claim": "C-007",
+ "claim_sha256": "1f6319fd406bb9ebc719c59886722d545eb2b2cde23ed55ba6a7683c3dafd9b1",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://genai.owasp.org/llm2026/llm032026-excessive-agency/ : ページの存在と番号 : 'LLM03:2026 Excessive Agency' として存在",
+  "同 : アンカー 'require a human to approve high-impact actions' : 'Require user approval' の項に逐語であり",
+  "同 : アンカー 'Limit the permissions that LLM tools are granted' : 'Minimize tool permissions' の項に逐語であり（'to other systems to the minimum necessary'）",
+  "同 : 原因 : Excessive functionality / permissions / autonomy の3つが列挙され論拠と一致",
+  "同 : 'Implement authorization in logic rather than relying on an LLM' : 論拠の『LLMに頼らない認可』と一致",
+  "同 : 見出し（WebFetch回答）: 'Prevention and Mitigation Strategies' は実在し、両アンカーはその下の 'Require user approval' と 'Minimize tool permissions' の項にある"
+ ],
+ "note": "規則: kit/AGENTS.template.md:27（影響の大きい操作は人の承認、読むだけの作業に書き込み権限を使わない）[C-007] 支持。『上書き、権限変更』の列挙は原典の high-impact の具体化で範囲内。なお規則自体が文章による承認要求であり、C-007の限界とC-006の通り強制力はない（規則と矛盾はしない）。"
+}

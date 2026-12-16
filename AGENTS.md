@@ -1,0 +1,13 @@
+# このリポジトリで働くエージェントへ
+- 目的は [docs/SPEC.md](docs/SPEC.md) の3つだけ。外れる要望は、作る前にそう伝える。
+- 利用者から「導入」「変換」を頼まれたら [kit/INSTALL.md](kit/INSTALL.md) に従う。
+- `kit/` の規則を足すときは、先に `evidence/claims/` に根拠を置き、`[C-NNN]` で結ぶ。根拠のない規則は、運用上の判断だと分かるようにする。
+- 主張を変えると過去の判定は無効になる。ハッシュだけを直さない。AIは `human:` の判定を書かない。（運用上の判断）
+- 規則に `[C-NNN]` を付けるときは、主張の本文を読み、規則がそれより広いことや逆のことを言っていないかを確かめる。
+- プレーンなPythonとターミナルだけで動くことを保つ。サーバー、外部通信、追加ソフトを前提にしない（通信は `tools/fetch_sources.py` だけ）。
+- 特定の会社・製品・個人の情報を入れない。
+- 変更後に実行する:
+  - `python tools/check_evidence.py`
+  - `python -m unittest discover -s tools/tests`
+  - `python -m unittest discover -s kit/skills/code-map/tests`
+  - `python -m unittest discover -s kit/skills/doc-grounded-change/tests`

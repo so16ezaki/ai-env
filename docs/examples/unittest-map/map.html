@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="render_map.py">
+<title>コード地図：unittest (CPython 3.14 標準ライブラリ)</title>
+<style>
+:root{color-scheme:light dark;
+--bg:#f8f7f4;--surface:#fff;--ink:#1d2127;--muted:#5b636e;--line:#dedad2;--soft:#efede8;
+--accent:#2456c3;--accent-soft:#e7edfb;--ok:#1d6a40;--ok-soft:#e3f1e8;--ai:#77570c;--ai-soft:#f6eed8;
+--bad:#b3261e;--bad-soft:#fcebea;--code:#f4f3ef;--hit:#fff1bd;--edge:#8b929c;--band:#b3261e}
+@media (prefers-color-scheme:dark){:root{
+--bg:#141619;--surface:#1b1e22;--ink:#e6e8eb;--muted:#a0a8b2;--line:#30353b;--soft:#22262b;
+--accent:#86a8ff;--accent-soft:#1e2a45;--ok:#86d3a5;--ok-soft:#163021;--ai:#e2c473;--ai-soft:#33290f;
+--bad:#ff8f86;--bad-soft:#3a1714;--code:#101215;--hit:#3b3413;--edge:#6d747e;--band:#a3221b}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;}
+code,pre,.nsub{font-family:ui-monospace,"Cascadia Mono",Consolas,"BIZ UDGothic",Menlo,monospace}
+h1,h2,h3,h4{line-height:1.4;margin:0}
+.banner{padding:.7rem max(1rem,calc((100vw - 1200px)/2));display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;font-size:.95rem}
+.banner-pass{background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted)}
+.banner-pass strong{color:var(--ok)}
+.banner-fail{background:var(--band);color:#fff}
+.banner-fail strong{font-size:1.05rem}
+.banner-fail details{flex-basis:100%}
+.banner-fail summary{cursor:pointer;text-decoration:underline}
+.banner-fail code{background:rgba(255,255,255,.16);color:#fff;padding:0 .3em;border-radius:3px}
+.banner-fail ul{margin:.4rem 0 0;padding-left:1.2rem;font-size:.9rem}
+.top,main,footer{max-width:1200px;margin:0 auto;padding:0 1rem}
+.top{padding-top:1.6rem;padding-bottom:1rem}
+.eyebrow{margin:0;color:var(--muted);font-size:.85rem;letter-spacing:.04em}
+h1{font-size:1.45rem;font-weight:700;margin:.2rem 0 .3rem;text-wrap:pretty}
+.meta{margin:0;color:var(--muted);font-size:.82rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;margin-top:.8rem;font-size:.82rem;color:var(--muted)}
+.legend span:not(.tag){margin-right:.8rem}
+.tag{display:inline-block;font-size:.72rem;line-height:1.5;font-weight:600;padding:0 .45em;border-radius:4px;white-space:nowrap;vertical-align:.08em}
+.tag-ok{color:var(--ok);background:var(--ok-soft)}
+.tag-ok::before{content:"✓ "}
+.tag-bad{color:var(--bad);background:var(--bad-soft)}
+.tag-bad::before{content:"✕ "}
+.tag-ai{color:var(--ai);background:var(--ai-soft)}
+.tag-muted{color:var(--muted);background:var(--soft)}
+.overview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.diagram-col{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+h2{font-size:1.05rem;font-weight:700;margin-bottom:.2rem}
+.hint{margin:0 0 .6rem;color:var(--muted);font-size:.8rem}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.5rem;overflow-x:auto}
+.graph{display:block;margin:0 auto;max-width:100%;height:auto}
+.node{cursor:pointer;outline:none}
+.node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.3;transition:fill .15s,stroke .15s}
+.node:hover rect{stroke:var(--accent)}
+.node:focus-visible rect{stroke:var(--accent);stroke-width:3;stroke-dasharray:5 3}
+.nlabel{fill:var(--ink);font-size:14px;font-weight:600}
+.nsub{fill:var(--muted);font-size:11.5px}
+.edge{cursor:pointer}
+.edge-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.edge-line{fill:none;stroke:var(--edge);stroke-width:1.4;marker-end:url(#arrow)}
+.edge-line.rev{marker-end:none;marker-start:url(#arrow)}
+.arrowhead{fill:var(--edge)}.arrowhead-on{fill:var(--accent)}
+.graph .node,.graph .edge{transition:opacity .15s}
+.graph.has-focus .node:not(.on){opacity:.5}
+.graph.has-focus .edge:not(.on){opacity:.25}
+.node.on rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2}
+.edge.on .edge-line{stroke:var(--accent);stroke-width:2.6;marker-end:url(#arrow-on)}
+.edge.on .edge-line.rev{marker-end:none;marker-start:url(#arrow-on)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem 1.2rem;min-width:0}
+.flowbar{border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:.8rem}
+.flowname{margin:0 0 .4rem;font-weight:600}
+.flowsel{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;font-size:.9rem}
+.flowsel select{font:inherit;padding:.2rem .4rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;max-width:100%}
+.stepper{display:flex;align-items:center;gap:.7rem}
+.stepper button,.back,.link{font:inherit;cursor:pointer;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:.3rem .8rem}
+.stepper button:hover:not(:disabled),.back:hover,.link:hover{border-color:var(--accent);color:var(--accent)}
+.stepper button:disabled{opacity:.4;cursor:default}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#counter{font-variant-numeric:tabular-nums;color:var(--muted);min-width:3.5em;text-align:center}
+.progress{height:3px;background:var(--soft);border-radius:2px;margin-top:.6rem;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.back{font-size:.85rem;padding:.15rem .6rem;margin-bottom:.6rem}
+.crumb{margin:0;color:var(--muted);font-size:.8rem}
+.view h3{font-size:1.15rem;margin:.1rem 0 .5rem}
+.nid{font:500 .75rem ui-monospace,Consolas,monospace;color:var(--muted);margin-left:.3rem}
+.via{margin:0 0 .5rem;font-size:.88rem;color:var(--muted)}
+.ai{margin:.4rem 0 .8rem}
+.ai .tag{margin-right:.5rem}
+.ai .txt{white-space:pre-wrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.4rem 1rem;margin:.2rem 0 .6rem}
+h4{font-size:.78rem;color:var(--muted);font-weight:600;margin:.6rem 0 .2rem}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{margin:.15rem 0}
+.link{font-size:.85rem;padding:.1rem .55rem;text-align:left}
+.code{margin:.5rem 0 .9rem;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code)}
+.code figcaption{display:flex;justify-content:space-between;gap:.5rem;align-items:center;padding:.25rem .6rem;font-size:.78rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.code .loc{font-family:ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.code.bad{border-color:var(--bad)}
+.code pre{margin:0;padding:.45rem 0;overflow-x:auto;font-size:13px;line-height:1.6;tab-size:4}
+.row{display:inline-block;min-width:100%;padding-right:.8rem}
+.row.hit{background:var(--hit)}
+.ln{display:inline-block;width:3.2em;padding-right:.8em;text-align:right;color:var(--muted);user-select:none;opacity:.8}
+.row.hit .ln{color:var(--ink);font-weight:700;opacity:1}
+.nocode{font-size:.85rem;color:var(--muted);margin:.4rem .6rem}
+.claim{font-size:.82rem;padding:.4rem .6rem;border-top:1px dashed var(--bad);color:var(--bad);background:var(--bad-soft)}
+.claim ul{margin:.2rem 0 0;padding-left:1.1rem}
+.edge-item+.edge-item{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.6rem}
+.sym{margin:.2rem 0}
+.block{margin-top:2.4rem}
+.lead,.muted{color:var(--muted);font-size:.9rem;margin:.1rem 0 .8rem}
+.preds{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.pred{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem}
+.q{margin:0 0 .4rem;font-weight:600}
+.qn{color:var(--muted);font-weight:500;font-size:.8rem;margin-right:.6rem}
+.pred summary{cursor:pointer;color:var(--accent);font-size:.9rem;width:max-content;max-width:100%}
+.answer{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem}
+.check{font-size:.85rem;color:var(--muted);margin:.2rem 0 .4rem}
+.check .tag{margin-left:.3rem}
+.check .hint{margin-left:.5rem;font-size:.78rem}
+.unknowns{margin:0;padding-left:1.3rem}
+.unknowns li{margin:.25rem 0}
+.warnbox{border-left:4px solid var(--ai);background:var(--ai-soft);padding:.5rem .8rem;margin:0}
+.facts-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem 1.2rem;margin:.6rem 0}
+.facts-dl div{border-left:3px solid var(--line);padding-left:.7rem}
+.facts-dl dt{font-size:.78rem;color:var(--muted)}
+.facts-dl dd{margin:0}
+#checks h3{font-size:.95rem;margin-top:1rem}
+.issues{font-size:.85rem;padding-left:1.2rem;color:var(--muted)}
+.issues code,.check code,.sym code,.via code,ul.plain code{background:var(--soft);padding:0 .3em;border-radius:3px;font-size:.88em;overflow-wrap:anywhere}
+footer{margin-top:3rem;padding-bottom:2rem;color:var(--muted);font-size:.8rem}
+@media (max-width:860px){
+.overview{grid-template-columns:minmax(0,1fr)}
+.diagram-col{position:static;max-height:none}
+h1{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.diagram-col{position:static;max-height:none}.view[hidden]{display:block!important}.stepper,.back{display:none}}
+</style>
+</head>
+<body>
+<div id="verify-passed" class="banner banner-pass"><strong>機械照合：誤りなし</strong><span>引用 92/92 件が実ファイルと一致し、ハッシュも一致しています。説明の意味は未検証です。</span></div>
+<header class="top">
+<p class="eyebrow">コード地図 ・ unittest (CPython 3.14 標準ライブラリ)</p>
+<h1>`python -m unittest` を実行してから結果が表示されるまで、何が起きるのか</h1>
+<p class="meta">生成：Claude Code / claude-sonnet-5-5 ・ 2026-12-16T12:00:00Z</p>
+<div class="legend"><span class="tag tag-ok sample">照合済み</span><span>引用したコードが実ファイルの行と一致</span>
+<span class="tag tag-ai sample">AIの説明・意味は未検証</span><span>AIが書いた説明。正しさは誰も確かめていない</span></div>
+</header>
+<main>
+<section class="overview" aria-label="全体図と流れ">
+<div class="diagram-col">
+<h2>全体図</h2>
+<p class="hint">箱を選ぶと説明とコードを表示します。キーボード：Tab で箱へ移り Enter、← → で流れを進める、Esc で流れに戻る。</p>
+<div class="diagram"><svg class="graph" viewBox="0 0 421.3 752.0" width="421.3" height="752.0" style="min-width:421.3px" role="group" aria-label="全体図：箱は部品、矢印は呼び出しの向き"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead-on" d="M0,0 L10,5 L0,10 z"/></marker></defs><g class="edges"><g class="edge" data-group="0"><title>起動口 (__main__) → 司令塔 (TestProgram)：main</title><path class="edge-hit" d="M291.3,66.0 L291.3,126.0"/><path class="edge-line" d="M291.3,66.0 L291.3,126.0"/></g><g class="edge" data-group="1"><title>司令塔 (TestProgram) → テスト探し (TestLoader)：discover</title><path class="edge-hit" d="M279.3,178.0 C279.3,208.0 190.02,208.0 190.02,238.0"/><path class="edge-line" d="M279.3,178.0 C279.3,208.0 190.02,208.0 190.02,238.0"/></g><g class="edge" data-group="2"><title>司令塔 (TestProgram) → 実行と表示 (TextTestRunner)：TextTestRunner</title><path class="edge-hit" d="M291.3,178.0 C291.3,208.0 323.02,208.0 323.02,238.0 L323.02,290.0 C323.02,320.0 308.42,320.0 308.42,350.0 L308.42,402.0 C308.42,432.0 327.06,432.0 327.06,462.0 L327.06,514.0 C327.06,544.0 170.31,544.0 170.31,574.0"/><path class="edge-line" d="M291.3,178.0 C291.3,208.0 323.02,208.0 323.02,238.0 L323.02,290.0 C323.02,320.0 308.42,320.0 308.42,350.0 L308.42,402.0 C308.42,432.0 327.06,432.0 327.06,462.0 L327.06,514.0 C327.06,544.0 170.31,544.0 170.31,574.0"/></g><g class="edge" data-group="3"><title>司令塔 (TestProgram) → 結果の記録 (TestResult)：wasSuccessful</title><path class="edge-hit" d="M303.3,178.0 C303.3,208.0 343.02,208.0 343.02,238.0 L343.02,290.0 C343.02,320.0 328.42,320.0 328.42,350.0 L328.42,402.0 C328.42,432.0 347.06,432.0 347.06,462.0 L347.06,514.0 C347.06,544.0 311.31,544.0 311.31,574.0 L311.31,626.0 C311.31,656.0 273.94,656.0 273.94,686.0"/><path class="edge-line" d="M303.3,178.0 C303.3,208.0 343.02,208.0 343.02,238.0 L343.02,290.0 C343.02,320.0 328.42,320.0 328.42,350.0 L328.42,402.0 C328.42,432.0 347.06,432.0 347.06,462.0 L347.06,514.0 C347.06,544.0 311.31,544.0 311.31,574.0 L311.31,626.0 C311.31,656.0 273.94,656.0 273.94,686.0"/></g><g class="edge" data-group="4"><title>テスト探し (TestLoader) → 束 (TestSuite)：TestSuite</title><path class="edge-hit" d="M184.02,290.0 C184.02,320.0 130.0,320.0 130.0,350.0"/><path class="edge-line" d="M184.02,290.0 C184.02,320.0 130.0,320.0 130.0,350.0"/></g><g class="edge" data-group="5"><title>テスト探し (TestLoader) → テスト1件 (TestCase)：TestCase</title><path class="edge-hit" d="M196.02,290.0 C196.02,320.0 263.0,320.0 263.0,350.0 L263.0,402.0 C263.0,432.0 200.06,432.0 200.06,462.0"/><path class="edge-line" d="M196.02,290.0 C196.02,320.0 263.0,320.0 263.0,350.0 L263.0,402.0 C263.0,432.0 200.06,432.0 200.06,462.0"/></g><g class="edge" data-group="6"><title>実行と表示 (TextTestRunner) → 束 (TestSuite)：test(result) → __call__</title><path class="edge-hit" d="M124.0,402.0 C124.0,432.0 61.06,432.0 61.06,462.0 L61.06,514.0 C61.06,544.0 146.31,544.0 146.31,574.0"/><path class="edge-line rev" d="M124.0,402.0 C124.0,432.0 61.06,432.0 61.06,462.0 L61.06,514.0 C61.06,544.0 146.31,544.0 146.31,574.0"/></g><g class="edge" data-group="7"><title>束 (TestSuite) → テスト1件 (TestCase)：test(result) → __call__</title><path class="edge-hit" d="M136.0,402.0 C136.0,432.0 188.06,432.0 188.06,462.0"/><path class="edge-line" d="M136.0,402.0 C136.0,432.0 188.06,432.0 188.06,462.0"/></g><g class="edge" data-group="8"><title>テスト1件 (TestCase) → 結果の記録 (TestResult)：startTest</title><path class="edge-hit" d="M200.06,514.0 C200.06,544.0 291.31,544.0 291.31,574.0 L291.31,626.0 C291.31,656.0 261.94,656.0 261.94,686.0"/><path class="edge-line" d="M200.06,514.0 C200.06,544.0 291.31,544.0 291.31,574.0 L291.31,626.0 C291.31,656.0 261.94,656.0 261.94,686.0"/></g><g class="edge" data-group="9"><title>テスト1件 (TestCase) → 実行と表示 (TextTestRunner)：addSuccess</title><path class="edge-hit" d="M188.06,514.0 C188.06,544.0 158.31,544.0 158.31,574.0"/><path class="edge-line" d="M188.06,514.0 C188.06,544.0 158.31,544.0 158.31,574.0"/></g><g class="edge" data-group="10"><title>実行と表示 (TextTestRunner) → 結果の記録 (TestResult)：TestResult</title><path class="edge-hit" d="M158.31,626.0 C158.31,656.0 249.94,656.0 249.94,686.0"/><path class="edge-line" d="M158.31,626.0 C158.31,656.0 249.94,656.0 249.94,686.0"/></g></g><g class="nodes"><g class="node" data-node="0" tabindex="0" role="button" aria-label="起動口 (__main__)（__main__.py ほか1）を選ぶ"><title>起動口 (__main__)</title><rect x="175.3" y="14.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="291.3" y="36.0" text-anchor="middle">起動口 (__main__)</text><text class="nsub" x="291.3" y="54.0" text-anchor="middle">__main__.py ほか1</text></g><g class="node" data-node="1" tabindex="0" role="button" aria-label="司令塔 (TestProgram)（main.py）を選ぶ"><title>司令塔 (TestProgram)</title><rect x="175.3" y="126.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="291.3" y="148.0" text-anchor="middle">司令塔 (TestProgram)</text><text class="nsub" x="291.3" y="166.0" text-anchor="middle">main.py</text></g><g class="node" data-node="2" tabindex="0" role="button" aria-label="テスト探し (TestLoader)（loader.py）を選ぶ"><title>テスト探し (TestLoader)</title><rect x="74.02" y="238.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="190.02" y="260.0" text-anchor="middle">テスト探し (TestLoader)</text><text class="nsub" x="190.02" y="278.0" text-anchor="middle">loader.py</text></g><g class="node" data-node="3" tabindex="0" role="button" aria-label="束 (TestSuite)（suite.py）を選ぶ"><title>束 (TestSuite)</title><rect x="14.0" y="350.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="130.0" y="372.0" text-anchor="middle">束 (TestSuite)</text><text class="nsub" x="130.0" y="390.0" text-anchor="middle">suite.py</text></g><g class="node" data-node="4" tabindex="0" role="button" aria-label="テスト1件 (TestCase)（case.py）を選ぶ"><title>テスト1件 (TestCase)</title><rect x="78.06" y="462.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="194.06" y="484.0" text-anchor="middle">テスト1件 (TestCase)</text><text class="nsub" x="194.06" y="502.0" text-anchor="middle">case.py</text></g><g class="node" data-node="5" tabindex="0" role="button" aria-label="実行と表示 (TextTestRunner)（runner.py）を選ぶ"><title>実行と表示 (TextTestRunner)</title><rect x="42.31" y="574.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="158.31" y="596.0" text-anchor="middle">実行と表示 (TextTestRunn…</text><text class="nsub" x="158.31" y="614.0" text-anchor="middle">runner.py</text></g><g class="node" data-node="6" tabindex="0" role="button" aria-label="結果の記録 (TestResult)（result.py）を選ぶ"><title>結果の記録 (TestResult)</title><rect x="145.94" y="686.0" width="232.0" height="52.0" rx="8"/><text class="nlabel" x="261.94" y="708.0" text-anchor="middle">結果の記録 (TestResult)</text><text class="nsub" x="261.94" y="726.0" text-anchor="middle">result.py</text></g></g></svg></div>
+</div>
+<aside class="panel" id="panel" aria-label="詳細">
+<div class="flowbar"><p class="flowname">`python -m unittest` を実行してから結果が出るまで</p><div class="stepper"><button type="button" id="prev" disabled>← 前へ</button><span id="counter" aria-live="polite">1 / 10</span><button type="button" id="next">次へ →</button></div><div class="progress" aria-hidden="true"><span id="bar" style="width:10.0%"></span></div></div>
+<button type="button" id="back" class="back" hidden>← 流れに戻る</button>
+<div class="views"><article class="view step-view" data-flow="0" data-step="0"><p class="crumb">段 1 / 10</p><h3>起動口 (__main__) <span class="nid">entry</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">python が unittest パッケージを import して (__init__.py)、__main__.py を実行する。main(module=None) を呼ぶ。</span></p><figure class="code ok"><figcaption><span class="loc">__init__.py:62</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">59</span><span class="src">                   enterModuleContext)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">60</span><span class="src">from .suite import BaseTestSuite, TestSuite  # noqa: F401</span></span>
+<span class="row"><span class="ln" aria-hidden="true">61</span><span class="src">from .loader import TestLoader, defaultTestLoader</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">62</span><span class="src">from .main import TestProgram, main  # noqa: F401</span></span>
+<span class="row"><span class="ln" aria-hidden="true">63</span><span class="src">from .runner import TextTestRunner, TextTestResult</span></span>
+<span class="row"><span class="ln" aria-hidden="true">64</span><span class="src">from .signals import installHandler, registerResult, removeResult, removeHandler</span></span>
+<span class="row"><span class="ln" aria-hidden="true">65</span><span class="src"># IsolatedAsyncioTestCase will be imported lazily.</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">__main__.py:18</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">15</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">16</span><span class="src">from .main import main</span></span>
+<span class="row"><span class="ln" aria-hidden="true">17</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">18</span><span class="src">main(module=None)</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="1" hidden><p class="crumb">段 2 / 10</p><h3>司令塔 (TestProgram) <span class="nid">program</span></h3><p class="via"><span class="from">起動口 (__main__)</span> → <code>main</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">TestProgram が引数を解析する。テスト名の指定が無ければ「探索モード」に切り替わり、既定の開始フォルダ &#x27;.&#x27;、パターン &#x27;test*.py&#x27; を使う。</span></p><figure class="code ok"><figcaption><span class="loc">main.py:103</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">100</span><span class="src">        self.testRunner = testRunner</span></span>
+<span class="row"><span class="ln" aria-hidden="true">101</span><span class="src">        self.testLoader = testLoader</span></span>
+<span class="row"><span class="ln" aria-hidden="true">102</span><span class="src">        self.progName = os.path.basename(argv[0])</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">103</span><span class="src">        self.parseArgs(argv)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">104</span><span class="src">        self.runTests()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">106</span><span class="src">    def _print_help(self, *args, **kwargs):</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:122</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">119</span><span class="src">                self._do_discovery(argv[2:])</span></span>
+<span class="row"><span class="ln" aria-hidden="true">120</span><span class="src">                return</span></span>
+<span class="row"><span class="ln" aria-hidden="true">121</span><span class="src">            self._main_parser.parse_args(argv[1:], self)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">122</span><span class="src">            if not self.tests:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">                # this allows &quot;python -m unittest -v&quot; to still work for</span></span>
+<span class="row"><span class="ln" aria-hidden="true">124</span><span class="src">                # test discovery.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">125</span><span class="src">                self._do_discovery([])</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:125</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">122</span><span class="src">            if not self.tests:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">                # this allows &quot;python -m unittest -v&quot; to still work for</span></span>
+<span class="row"><span class="ln" aria-hidden="true">124</span><span class="src">                # test discovery.</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">125</span><span class="src">                self._do_discovery([])</span></span>
+<span class="row"><span class="ln" aria-hidden="true">126</span><span class="src">                return</span></span>
+<span class="row"><span class="ln" aria-hidden="true">127</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">128</span><span class="src">            self._main_parser.parse_args(argv[1:], self)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:233</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">230</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">231</span><span class="src">    def _do_discovery(self, argv, Loader=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">232</span><span class="src">        self.start = &#x27;.&#x27;</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">233</span><span class="src">        self.pattern = &#x27;test*.py&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">234</span><span class="src">        self.top = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">235</span><span class="src">        if argv is not None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">236</span><span class="src">            # handle command line args for test discovery</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="2" hidden><p class="crumb">段 3 / 10</p><h3>テスト探し (TestLoader) <span class="nid">loader</span></h3><p class="via"><span class="from">司令塔 (TestProgram)</span> → <code>discover</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">フォルダを名前順にたどり、test*.py に合う .py を import し、その中の TestCase 子クラスからテストメソッド名ごとに TestCase インスタンスを作って、束 (TestSuite) にする。</span></p><figure class="code ok"><figcaption><span class="loc">loader.py:392</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">389</span><span class="src">                # package.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">390</span><span class="src">                return</span></span>
+<span class="row"><span class="ln" aria-hidden="true">391</span><span class="src">        # Handle the contents.</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">392</span><span class="src">        paths = sorted(os.listdir(start_dir))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">393</span><span class="src">        for path in paths:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">394</span><span class="src">            full_path = os.path.join(start_dir, path)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">395</span><span class="src">            tests, should_recurse = self._find_test_path(</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">loader.py:426</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">423</span><span class="src">            # if the test file matches, load it</span></span>
+<span class="row"><span class="ln" aria-hidden="true">424</span><span class="src">            name = self._get_name_from_path(full_path)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">425</span><span class="src">            try:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">426</span><span class="src">                module = self._get_module_from_name(name)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">427</span><span class="src">            except case.SkipTest as e:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">428</span><span class="src">                return _make_skipped_test(name, e, self.suiteClass), False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">429</span><span class="src">            except:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">loader.py:450</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">447</span><span class="src">                           &quot;%r. Is this module globally installed?&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">448</span><span class="src">                    raise ImportError(</span></span>
+<span class="row"><span class="ln" aria-hidden="true">449</span><span class="src">                        msg % (mod_name, module_dir, expected_dir))</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">450</span><span class="src">                return self.loadTestsFromModule(module, pattern=pattern), False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">451</span><span class="src">        elif os.path.isdir(full_path):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">452</span><span class="src">            if (not namespace and</span></span>
+<span class="row"><span class="ln" aria-hidden="true">453</span><span class="src">                not os.path.isfile(os.path.join(full_path, &#x27;__init__.py&#x27;))):</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">loader.py:104</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">101</span><span class="src">            obj = getattr(module, name)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">102</span><span class="src">            if (</span></span>
+<span class="row"><span class="ln" aria-hidden="true">103</span><span class="src">                isinstance(obj, type)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">104</span><span class="src">                and issubclass(obj, case.TestCase)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src">                and obj not in (case.TestCase, case.FunctionTestCase)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">106</span><span class="src">            ):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">107</span><span class="src">                tests.append(self.loadTestsFromTestCase(obj))</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">loader.py:94</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">91</span><span class="src">            testCaseNames = self.getTestCaseNames(testCaseClass)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">92</span><span class="src">            if not testCaseNames and hasattr(testCaseClass, &#x27;runTest&#x27;):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">93</span><span class="src">                testCaseNames = [&#x27;runTest&#x27;]</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">94</span><span class="src">        loaded_suite = self.suiteClass(map(testCaseClass, testCaseNames))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">95</span><span class="src">        return loaded_suite</span></span>
+<span class="row"><span class="ln" aria-hidden="true">96</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">97</span><span class="src">    def loadTestsFromModule(self, module, *, pattern=None):</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="3" hidden><p class="crumb">段 4 / 10</p><h3>司令塔 (TestProgram) <span class="nid">program</span></h3><p class="via"><span class="from">テスト探し (TestLoader)</span> ← <code>discover</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">取り出した束を self.test に持ち、runTests で既定の実行係 TextTestRunner を作る。</span></p><figure class="code ok"><figcaption><span class="loc">main.py:151</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">148</span><span class="src">            loader = self.testLoader if Loader is None else Loader()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">149</span><span class="src">            self.test = loader.discover(self.start, self.pattern, self.top)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">150</span><span class="src">        elif self.testNames is None:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">151</span><span class="src">            self.test = self.testLoader.loadTestsFromModule(self.module)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">152</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">153</span><span class="src">            self.test = self.testLoader.loadTestsFromNames(self.testNames,</span></span>
+<span class="row"><span class="ln" aria-hidden="true">154</span><span class="src">                                                           self.module)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:149</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">146</span><span class="src">            self.testLoader.testNamePatterns = self.testNamePatterns</span></span>
+<span class="row"><span class="ln" aria-hidden="true">147</span><span class="src">        if from_discovery:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">148</span><span class="src">            loader = self.testLoader if Loader is None else Loader()</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">149</span><span class="src">            self.test = loader.discover(self.start, self.pattern, self.top)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">150</span><span class="src">        elif self.testNames is None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">151</span><span class="src">            self.test = self.testLoader.loadTestsFromModule(self.module)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">152</span><span class="src">        else:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:248</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">245</span><span class="src">        if self.catchbreak:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">246</span><span class="src">            installHandler()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">247</span><span class="src">        if self.testRunner is None:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">248</span><span class="src">            self.testRunner = runner.TextTestRunner</span></span>
+<span class="row"><span class="ln" aria-hidden="true">249</span><span class="src">        if isinstance(self.testRunner, type):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">250</span><span class="src">            try:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">251</span><span class="src">                try:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:252</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">249</span><span class="src">        if isinstance(self.testRunner, type):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">250</span><span class="src">            try:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">251</span><span class="src">                try:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">252</span><span class="src">                    testRunner = self.testRunner(verbosity=self.verbosity,</span></span>
+<span class="row"><span class="ln" aria-hidden="true">253</span><span class="src">                                                 failfast=self.failfast,</span></span>
+<span class="row"><span class="ln" aria-hidden="true">254</span><span class="src">                                                 buffer=self.buffer,</span></span>
+<span class="row"><span class="ln" aria-hidden="true">255</span><span class="src">                                                 warnings=self.warnings,</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="4" hidden><p class="crumb">段 5 / 10</p><h3>実行と表示 (TextTestRunner) <span class="nid">runner</span></h3><p class="via"><span class="from">司令塔 (TestProgram)</span> → <code>TextTestRunner</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">結果の記録係 TextTestResult を作り、束を呼び出す。出力先の既定は標準エラー。</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:198</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">195</span><span class="src">        interface changes.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">196</span><span class="src">        &quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">197</span><span class="src">        if stream is None:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">198</span><span class="src">            stream = sys.stderr</span></span>
+<span class="row"><span class="ln" aria-hidden="true">199</span><span class="src">        self.stream = _WritelnDecorator(stream)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">200</span><span class="src">        self.descriptions = descriptions</span></span>
+<span class="row"><span class="ln" aria-hidden="true">201</span><span class="src">        self.verbosity = verbosity</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:243</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">240</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">241</span><span class="src">    def run(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">242</span><span class="src">        &quot;Run the given test case or test suite.&quot;</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">243</span><span class="src">        result = self._makeResult()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">244</span><span class="src">        registerResult(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">245</span><span class="src">        result.failfast = self.failfast</span></span>
+<span class="row"><span class="ln" aria-hidden="true">246</span><span class="src">        result.buffer = self.buffer</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:257</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">254</span><span class="src">            if startTestRun is not None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">255</span><span class="src">                startTestRun()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">256</span><span class="src">            try:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">257</span><span class="src">                test(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">258</span><span class="src">            finally:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">259</span><span class="src">                stopTestRun = getattr(result, &#x27;stopTestRun&#x27;, None)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">260</span><span class="src">                if stopTestRun is not None:</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="5" hidden><p class="crumb">段 6 / 10</p><h3>束 (TestSuite) <span class="nid">suite</span></h3><p class="via"><span class="from">実行と表示 (TextTestRunner)</span> → <code>test(result) → __call__</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">束の中のテストを順に取り出す。テストのクラスが前と変わったときだけ、前のクラスの後片付け→（モジュールも変われば、前のモジュールの後片付けと新しいモジュールの準備）→新しいクラスの準備を挟む。同じクラスが続く間は挟まない。その後、各テストを呼ぶ。</span></p><figure class="code ok"><figcaption><span class="loc">suite.py:112</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">109</span><span class="src">                break</span></span>
+<span class="row"><span class="ln" aria-hidden="true">110</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">111</span><span class="src">            if _isnotsuite(test):</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">112</span><span class="src">                self._tearDownPreviousClass(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">113</span><span class="src">                self._handleModuleFixture(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">114</span><span class="src">                self._handleClassSetUp(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">115</span><span class="src">                result._previousTestClass = test.__class__</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">suite.py:113</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">110</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">111</span><span class="src">            if _isnotsuite(test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">112</span><span class="src">                self._tearDownPreviousClass(test, result)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">113</span><span class="src">                self._handleModuleFixture(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">114</span><span class="src">                self._handleClassSetUp(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">115</span><span class="src">                result._previousTestClass = test.__class__</span></span>
+<span class="row"><span class="ln" aria-hidden="true">116</span><span class="src"></span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">suite.py:114</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">111</span><span class="src">            if _isnotsuite(test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">112</span><span class="src">                self._tearDownPreviousClass(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">113</span><span class="src">                self._handleModuleFixture(test, result)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">114</span><span class="src">                self._handleClassSetUp(test, result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">115</span><span class="src">                result._previousTestClass = test.__class__</span></span>
+<span class="row"><span class="ln" aria-hidden="true">116</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">117</span><span class="src">                if (getattr(test.__class__, &#x27;_classSetupFailed&#x27;, False) or</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">suite.py:122</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">119</span><span class="src">                    continue</span></span>
+<span class="row"><span class="ln" aria-hidden="true">120</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">121</span><span class="src">            if not debug:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">122</span><span class="src">                test(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">124</span><span class="src">                test.debug()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">125</span><span class="src"></span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="6" hidden><p class="crumb">段 7 / 10</p><h3>テスト1件 (TestCase) <span class="nid">case</span></h3><p class="via"><span class="from">束 (TestSuite)</span> → <code>test(result) → __call__</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">テスト1件の run が、開始通知→setUp→テストメソッド→tearDown→後片付け→成功なら addSuccess の順に進む。途中の例外は失敗やエラーとして記録される。</span></p><figure class="code ok"><figcaption><span class="loc">case.py:644</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">641</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">642</span><span class="src">            stopTestRun = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">643</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">644</span><span class="src">        result.startTest(self)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">645</span><span class="src">        try:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">646</span><span class="src">            testMethod = getattr(self, self._testMethodName)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">647</span><span class="src">            if (getattr(self.__class__, &quot;__unittest_skip__&quot;, False) or</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:665</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">662</span><span class="src">                self._outcome = outcome</span></span>
+<span class="row"><span class="ln" aria-hidden="true">663</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">664</span><span class="src">                with outcome.testPartExecutor(self):</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">665</span><span class="src">                    self._callSetUp()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">666</span><span class="src">                if outcome.success:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">667</span><span class="src">                    outcome.expecting_failure = expecting_failure</span></span>
+<span class="row"><span class="ln" aria-hidden="true">668</span><span class="src">                    with outcome.testPartExecutor(self):</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:669</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">666</span><span class="src">                if outcome.success:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">667</span><span class="src">                    outcome.expecting_failure = expecting_failure</span></span>
+<span class="row"><span class="ln" aria-hidden="true">668</span><span class="src">                    with outcome.testPartExecutor(self):</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">669</span><span class="src">                        self._callTestMethod(testMethod)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">670</span><span class="src">                    outcome.expecting_failure = False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">671</span><span class="src">                    with outcome.testPartExecutor(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">672</span><span class="src">                        self._callTearDown()</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:672</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">669</span><span class="src">                        self._callTestMethod(testMethod)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">670</span><span class="src">                    outcome.expecting_failure = False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">671</span><span class="src">                    with outcome.testPartExecutor(self):</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">672</span><span class="src">                        self._callTearDown()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">673</span><span class="src">                self.doCleanups()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">674</span><span class="src">                self._addDuration(result, (time.perf_counter() - start_time))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">675</span><span class="src"></span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:673</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">670</span><span class="src">                    outcome.expecting_failure = False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">671</span><span class="src">                    with outcome.testPartExecutor(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">672</span><span class="src">                        self._callTearDown()</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">673</span><span class="src">                self.doCleanups()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">674</span><span class="src">                self._addDuration(result, (time.perf_counter() - start_time))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">675</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">676</span><span class="src">                if outcome.success:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:683</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">680</span><span class="src">                        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">681</span><span class="src">                            self._addUnexpectedSuccess(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">682</span><span class="src">                    else:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">683</span><span class="src">                        result.addSuccess(self)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">684</span><span class="src">                return result</span></span>
+<span class="row"><span class="ln" aria-hidden="true">685</span><span class="src">            finally:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">686</span><span class="src">                # explicitly break reference cycle:</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="7" hidden><p class="crumb">段 8 / 10</p><h3>実行と表示 (TextTestRunner) <span class="nid">runner</span></h3><p class="via"><span class="from">テスト1件 (TestCase)</span> → <code>addSuccess</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">TextTestResult の addSuccess が、成功のたびに &#x27;.&#x27; を (-v なら &#x27;ok&#x27; を) 書く。失敗の F は addFailure、エラーの E は addError という別のメソッドが書く。-q では書かない。</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:96</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">93</span><span class="src">                self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">94</span><span class="src">        super(TextTestResult, self).addSubTest(test, subtest, err)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">95</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">96</span><span class="src">    def addSuccess(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">97</span><span class="src">        super(TextTestResult, self).addSuccess(test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">98</span><span class="src">        t = self._theme</span></span>
+<span class="row"><span class="ln" aria-hidden="true">99</span><span class="src">        if self.showAll:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:102</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">99</span><span class="src">        if self.showAll:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">100</span><span class="src">            self._write_status(test, f&quot;{t.passed}ok{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">101</span><span class="src">        elif self.dots:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">102</span><span class="src">            self.stream.write(f&quot;{t.passed}.{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">103</span><span class="src">            self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">104</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src">    def addError(self, test, err):</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:111</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">108</span><span class="src">        if self.showAll:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">109</span><span class="src">            self._write_status(test, f&quot;{t.fail}ERROR{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">110</span><span class="src">        elif self.dots:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">111</span><span class="src">            self.stream.write(f&quot;{t.fail}E{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">112</span><span class="src">            self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">113</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">114</span><span class="src">    def addFailure(self, test, err):</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:120</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">117</span><span class="src">        if self.showAll:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">118</span><span class="src">            self._write_status(test, f&quot;{t.fail}FAIL{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">119</span><span class="src">        elif self.dots:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">120</span><span class="src">            self.stream.write(f&quot;{t.fail}F{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">121</span><span class="src">            self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">122</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">    def addSkip(self, test, reason):</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="8" hidden><p class="crumb">段 9 / 10</p><h3>実行と表示 (TextTestRunner) <span class="nid">runner</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">全部終わると、失敗の詳細を出し (printErrors)、区切り線、&#x27;Ran N tests in X s&#x27;、最後に OK か FAILED を書く。</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:264</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">261</span><span class="src">                    stopTestRun()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">262</span><span class="src">            stop_time = time.perf_counter()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">263</span><span class="src">        time_taken = stop_time - start_time</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">264</span><span class="src">        result.printErrors()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">265</span><span class="src">        if self.durations is not None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">266</span><span class="src">            self._printDurations(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">267</span><span class="src"></span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:272</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">269</span><span class="src">            self.stream.writeln(result.separator2)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">270</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        run = result.testsRun</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">272</span><span class="src">        self.stream.writeln(&quot;Ran %d test%s in %.3fs&quot; %</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                            (run, run != 1 and &quot;s&quot; or &quot;&quot;, time_taken))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">        self.stream.writeln()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src"></span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:290</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">287</span><span class="src">        t = get_theme(tty_file=self.stream).unittest</span></span>
+<span class="row"><span class="ln" aria-hidden="true">288</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">289</span><span class="src">        if not result.wasSuccessful():</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">290</span><span class="src">            self.stream.write(f&quot;{t.fail_info}FAILED{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">291</span><span class="src">            failed, errored = len(result.failures), len(result.errors)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">292</span><span class="src">            if failed:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">293</span><span class="src">                infos.append(f&quot;{t.fail_info}failures={failed}{t.reset}&quot;)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:299</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">296</span><span class="src">        elif run == 0 and not skipped:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">297</span><span class="src">            self.stream.write(f&quot;{t.warn}NO TESTS RAN{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">298</span><span class="src">        else:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">299</span><span class="src">            self.stream.write(f&quot;{t.passed}OK{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">300</span><span class="src">        if skipped:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">301</span><span class="src">            infos.append(f&quot;{t.warn}skipped={skipped}{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">302</span><span class="src">        if expected_fails:</span></span></code></pre></figure></article><article class="view step-view" data-flow="0" data-step="9" hidden><p class="crumb">段 10 / 10</p><h3>司令塔 (TestProgram) <span class="nid">program</span></h3><p class="via"><span class="from">実行と表示 (TextTestRunner)</span> ← <code>TextTestRunner</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">全部成功なら終了コード 0、失敗・エラー・予期しない成功があれば 1、1件も走らずスキップもなければ 5 で sys.exit する。</span></p><figure class="code ok"><figcaption><span class="loc">main.py:270</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">267</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">268</span><span class="src">            # it is assumed to be a TestRunner instance</span></span>
+<span class="row"><span class="ln" aria-hidden="true">269</span><span class="src">            testRunner = self.testRunner</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">270</span><span class="src">        self.result = testRunner.run(self.test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:272</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">269</span><span class="src">            testRunner = self.testRunner</span></span>
+<span class="row"><span class="ln" aria-hidden="true">270</span><span class="src">        self.result = testRunner.run(self.test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:273</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">270</span><span class="src">        self.result = testRunner.run(self.test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:274</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:275</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">278</span><span class="src"></span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:277</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">278</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">279</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">280</span><span class="src">main = TestProgram</span></span></code></pre></figure></article><article class="view node-view" data-node="0" hidden><p class="crumb">部品</p><h3>起動口 (__main__) <span class="nid">entry</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">`python -m unittest` で最初に実行される数行。表示用にコマンド名を整え、TestProgram を呼ぶ。どのテストを動かすかは決めない。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>__main__.py</code></li><li><code>__init__.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="0">→ 司令塔 (TestProgram) ・ main</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">__main__.py:18</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">15</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">16</span><span class="src">from .main import main</span></span>
+<span class="row"><span class="ln" aria-hidden="true">17</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">18</span><span class="src">main(module=None)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">__init__.py:62</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">59</span><span class="src">                   enterModuleContext)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">60</span><span class="src">from .suite import BaseTestSuite, TestSuite  # noqa: F401</span></span>
+<span class="row"><span class="ln" aria-hidden="true">61</span><span class="src">from .loader import TestLoader, defaultTestLoader</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">62</span><span class="src">from .main import TestProgram, main  # noqa: F401</span></span>
+<span class="row"><span class="ln" aria-hidden="true">63</span><span class="src">from .runner import TextTestRunner, TextTestResult</span></span>
+<span class="row"><span class="ln" aria-hidden="true">64</span><span class="src">from .signals import installHandler, registerResult, removeResult, removeHandler</span></span>
+<span class="row"><span class="ln" aria-hidden="true">65</span><span class="src"># IsolatedAsyncioTestCase will be imported lazily.</span></span></code></pre></figure></article><article class="view node-view" data-node="1" hidden><p class="crumb">部品</p><h3>司令塔 (TestProgram) <span class="nid">program</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">コマンドライン引数を読み、どのテストを探すか決め、実行係に渡し、最後に終了コードを決める。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>main.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="0">← 起動口 (__main__) ・ main</button></li><li><button type="button" class="link" data-group="1">→ テスト探し (TestLoader) ・ discover</button></li><li><button type="button" class="link" data-group="2">→ 実行と表示 (TextTestRunner) ・ TextTestRunner</button></li><li><button type="button" class="link" data-group="3">→ 結果の記録 (TestResult) ・ wasSuccessful</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">main.py:56</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">53</span><span class="src">    return pattern</span></span>
+<span class="row"><span class="ln" aria-hidden="true">54</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">55</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">56</span><span class="src">class TestProgram(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">57</span><span class="src">    &quot;&quot;&quot;A command-line program that runs a set of tests; this is primarily</span></span>
+<span class="row"><span class="ln" aria-hidden="true">58</span><span class="src">       for making test modules conveniently executable.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">59</span><span class="src">    &quot;&quot;&quot;</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:270</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">267</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">268</span><span class="src">            # it is assumed to be a TestRunner instance</span></span>
+<span class="row"><span class="ln" aria-hidden="true">269</span><span class="src">            testRunner = self.testRunner</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">270</span><span class="src">        self.result = testRunner.run(self.test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span></code></pre></figure></article><article class="view node-view" data-node="2" hidden><p class="crumb">部品</p><h3>テスト探し (TestLoader) <span class="nid">loader</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">フォルダやモジュールからテストを見つけて取り込み、テスト1件ずつの束にする。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>loader.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="1">← 司令塔 (TestProgram) ・ discover</button></li><li><button type="button" class="link" data-group="4">→ 束 (TestSuite) ・ TestSuite</button></li><li><button type="button" class="link" data-group="5">→ テスト1件 (TestCase) ・ TestCase</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">loader.py:63</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">60</span><span class="src">    return os.path.splitext(path)[0]</span></span>
+<span class="row"><span class="ln" aria-hidden="true">61</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">62</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">63</span><span class="src">class TestLoader(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">64</span><span class="src">    &quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">65</span><span class="src">    This class is responsible for loading tests according to various criteria</span></span>
+<span class="row"><span class="ln" aria-hidden="true">66</span><span class="src">    and returning them wrapped in a TestSuite</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">loader.py:229</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">226</span><span class="src">            testFnNames.sort(key=functools.cmp_to_key(self.sortTestMethodsUsing))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">227</span><span class="src">        return testFnNames</span></span>
+<span class="row"><span class="ln" aria-hidden="true">228</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">229</span><span class="src">    def discover(self, start_dir, pattern=&#x27;test*.py&#x27;, top_level_dir=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">230</span><span class="src">        &quot;&quot;&quot;Find and return all test modules from the specified start</span></span>
+<span class="row"><span class="ln" aria-hidden="true">231</span><span class="src">        directory, recursing into subdirectories to find them and return all</span></span>
+<span class="row"><span class="ln" aria-hidden="true">232</span><span class="src">        tests found within them. Only test files that match the pattern will</span></span></code></pre></figure></article><article class="view node-view" data-node="3" hidden><p class="crumb">部品</p><h3>束 (TestSuite) <span class="nid">suite</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">テストをまとめて順に動かす入れ物。クラス単位・モジュール単位の準備と後片付けも受け持つ。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>suite.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="4">← テスト探し (TestLoader) ・ TestSuite</button></li><li><button type="button" class="link" data-group="6">← 実行と表示 (TextTestRunner) ・ test(result) → __call__</button></li><li><button type="button" class="link" data-group="7">→ テスト1件 (TestCase) ・ test(result) → __call__</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">suite.py:92</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">89</span><span class="src">            test.debug()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">90</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">91</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">92</span><span class="src">class TestSuite(BaseTestSuite):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">93</span><span class="src">    &quot;&quot;&quot;A test suite is a composite test consisting of a number of TestCases.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">94</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">95</span><span class="src">    For use, create an instance of TestSuite, then add test case instances.</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">suite.py:102</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">99</span><span class="src">    subclassing, do not forget to call the base class constructor.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">100</span><span class="src">    &quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">101</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">102</span><span class="src">    def run(self, result, debug=False):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">103</span><span class="src">        topLevel = False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">104</span><span class="src">        if getattr(result, &#x27;_testRunEntered&#x27;, False) is False:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src">            result._testRunEntered = topLevel = True</span></span></code></pre></figure></article><article class="view node-view" data-node="4" hidden><p class="crumb">部品</p><h3>テスト1件 (TestCase) <span class="nid">case</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">テスト1件を、準備→本体→後片付けの順に実行し、結果の種類（成功・失敗・エラー・スキップ）を報告する。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>case.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="5">← テスト探し (TestLoader) ・ TestCase</button></li><li><button type="button" class="link" data-group="7">← 束 (TestSuite) ・ test(result) → __call__</button></li><li><button type="button" class="link" data-group="8">→ 結果の記録 (TestResult) ・ startTest</button></li><li><button type="button" class="link" data-group="9">→ 実行と表示 (TextTestRunner) ・ addSuccess</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">case.py:371</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">368</span><span class="src">                    yield k</span></span>
+<span class="row"><span class="ln" aria-hidden="true">369</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">370</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">371</span><span class="src">class TestCase(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">372</span><span class="src">    &quot;&quot;&quot;A class whose instances are single test cases.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">373</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">374</span><span class="src">    By default, the test code itself should be placed in a method named</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">case.py:634</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">631</span><span class="src">    def _callCleanup(self, function, /, *args, **kwargs):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">632</span><span class="src">        function(*args, **kwargs)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">633</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">634</span><span class="src">    def run(self, result=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">635</span><span class="src">        if result is None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">636</span><span class="src">            result = self.defaultTestResult()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">637</span><span class="src">            startTestRun = getattr(result, &#x27;startTestRun&#x27;, None)</span></span></code></pre></figure></article><article class="view node-view" data-node="5" hidden><p class="crumb">部品</p><h3>実行と表示 (TextTestRunner) <span class="nid">runner</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">結果の記録係を作り、束を動かし、画面（既定では標準エラー）に点や要約を書き出す。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>runner.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="2">← 司令塔 (TestProgram) ・ TextTestRunner</button></li><li><button type="button" class="link" data-group="6">→ 束 (TestSuite) ・ test(result) → __call__</button></li><li><button type="button" class="link" data-group="9">← テスト1件 (TestCase) ・ addSuccess</button></li><li><button type="button" class="link" data-group="10">→ 結果の記録 (TestResult) ・ TestResult</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">runner.py:181</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">178</span><span class="src">            self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">179</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">180</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">181</span><span class="src">class TextTestRunner(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">182</span><span class="src">    &quot;&quot;&quot;A test runner class that displays results in textual form.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">183</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">184</span><span class="src">    It prints out the names of tests as they are run, errors as they</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:241</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">238</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">239</span><span class="src">            self.stream.writeln(&quot;&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">240</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">241</span><span class="src">    def run(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">242</span><span class="src">        &quot;Run the given test case or test suite.&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">243</span><span class="src">        result = self._makeResult()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">244</span><span class="src">        registerResult(result)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:32</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">29</span><span class="src">        self.write(&#x27;\n&#x27;)  # text-mode streams translate to \r\n if needed</span></span>
+<span class="row"><span class="ln" aria-hidden="true">30</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">31</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">32</span><span class="src">class TextTestResult(result.TestResult):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">33</span><span class="src">    &quot;&quot;&quot;A test result class that can print formatted text results to a stream.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">34</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">35</span><span class="src">    Used by TextTestRunner.</span></span></code></pre></figure></article><article class="view node-view" data-node="6" hidden><p class="crumb">部品</p><h3>結果の記録 (TestResult) <span class="nid">result</span></h3><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">実行したテストの数と、失敗・エラー・スキップなどの一覧を持つ土台。成功の件数は別に数えない。点や要約の表示は受け持たない。</span></p><div class="facts"><div><h4>ファイル</h4><ul class="plain"><li><code>result.py</code></li></ul></div><div><h4>つながり</h4><ul class="plain"><li><button type="button" class="link" data-group="3">← 司令塔 (TestProgram) ・ wasSuccessful</button></li><li><button type="button" class="link" data-group="8">← テスト1件 (TestCase) ・ startTest</button></li><li><button type="button" class="link" data-group="10">← 実行と表示 (TextTestRunner) ・ TestResult</button></li></ul></div></div><figure class="code ok"><figcaption><span class="loc">result.py:24</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">21</span><span class="src">STDERR_LINE = &#x27;\nStderr:\n%s&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">22</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">23</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">24</span><span class="src">class TestResult(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">25</span><span class="src">    &quot;&quot;&quot;Holder for test result information.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">26</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">27</span><span class="src">    Test results are automatically managed by the TestCase and TestSuite</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">result.py:59</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">56</span><span class="src">    def printErrors(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">57</span><span class="src">        &quot;Called by TestRunner after test run&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">58</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">59</span><span class="src">    def startTest(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">60</span><span class="src">        &quot;Called when the given test is about to be run&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">61</span><span class="src">        self.testsRun += 1</span></span>
+<span class="row"><span class="ln" aria-hidden="true">62</span><span class="src">        self._mirrorOutput = False</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">result.py:172</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">169</span><span class="src">            # Pass test repr and not the test object itself to avoid resources leak</span></span>
+<span class="row"><span class="ln" aria-hidden="true">170</span><span class="src">            self.collectedDurations.append((str(test), elapsed))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">171</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">172</span><span class="src">    def wasSuccessful(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">173</span><span class="src">        &quot;&quot;&quot;Tells whether or not this result was a success.&quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">174</span><span class="src">        # The hasattr check is for test_result&#x27;s OldResult test.  That</span></span>
+<span class="row"><span class="ln" aria-hidden="true">175</span><span class="src">        # way this method works on objects that lack the attribute.</span></span></code></pre></figure></article><article class="view edge-view" data-group="0" hidden><p class="crumb">つながり</p><h3>起動口 (__main__) → 司令塔 (TestProgram)</h3><section class="edge-item"><p class="sym">呼び出し：<code>main</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">起動口が司令塔のクラス (main は TestProgram の別名) を呼ぶため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">__main__.py:18</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">15</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">16</span><span class="src">from .main import main</span></span>
+<span class="row"><span class="ln" aria-hidden="true">17</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">18</span><span class="src">main(module=None)</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">main.py:280</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">278</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">279</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">280</span><span class="src">main = TestProgram</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="1" hidden><p class="crumb">つながり</p><h3>司令塔 (TestProgram) → テスト探し (TestLoader)</h3><section class="edge-item"><p class="sym">呼び出し：<code>discover</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">引数が無いとき、カレントフォルダからテストを探してもらうため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">main.py:149</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">146</span><span class="src">            self.testLoader.testNamePatterns = self.testNamePatterns</span></span>
+<span class="row"><span class="ln" aria-hidden="true">147</span><span class="src">        if from_discovery:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">148</span><span class="src">            loader = self.testLoader if Loader is None else Loader()</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">149</span><span class="src">            self.test = loader.discover(self.start, self.pattern, self.top)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">150</span><span class="src">        elif self.testNames is None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">151</span><span class="src">            self.test = self.testLoader.loadTestsFromModule(self.module)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">152</span><span class="src">        else:</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">loader.py:229</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">226</span><span class="src">            testFnNames.sort(key=functools.cmp_to_key(self.sortTestMethodsUsing))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">227</span><span class="src">        return testFnNames</span></span>
+<span class="row"><span class="ln" aria-hidden="true">228</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">229</span><span class="src">    def discover(self, start_dir, pattern=&#x27;test*.py&#x27;, top_level_dir=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">230</span><span class="src">        &quot;&quot;&quot;Find and return all test modules from the specified start</span></span>
+<span class="row"><span class="ln" aria-hidden="true">231</span><span class="src">        directory, recursing into subdirectories to find them and return all</span></span>
+<span class="row"><span class="ln" aria-hidden="true">232</span><span class="src">        tests found within them. Only test files that match the pattern will</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="2" hidden><p class="crumb">つながり</p><h3>司令塔 (TestProgram) → 実行と表示 (TextTestRunner)</h3><section class="edge-item"><p class="sym">呼び出し：<code>TextTestRunner</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">テストを実際に動かして表示する担当を決めるため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">main.py:248</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">245</span><span class="src">        if self.catchbreak:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">246</span><span class="src">            installHandler()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">247</span><span class="src">        if self.testRunner is None:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">248</span><span class="src">            self.testRunner = runner.TextTestRunner</span></span>
+<span class="row"><span class="ln" aria-hidden="true">249</span><span class="src">        if isinstance(self.testRunner, type):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">250</span><span class="src">            try:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">251</span><span class="src">                try:</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">runner.py:181</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">178</span><span class="src">            self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">179</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">180</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">181</span><span class="src">class TextTestRunner(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">182</span><span class="src">    &quot;&quot;&quot;A test runner class that displays results in textual form.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">183</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">184</span><span class="src">    It prints out the names of tests as they are run, errors as they</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="3" hidden><p class="crumb">つながり</p><h3>司令塔 (TestProgram) → 結果の記録 (TestResult)</h3><section class="edge-item"><p class="sym">呼び出し：<code>wasSuccessful</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">失敗・エラー・予期しない成功があれば、終了コードを 1 にするため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">main.py:272</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">269</span><span class="src">            testRunner = self.testRunner</span></span>
+<span class="row"><span class="ln" aria-hidden="true">270</span><span class="src">        self.result = testRunner.run(self.test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">result.py:172</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">169</span><span class="src">            # Pass test repr and not the test object itself to avoid resources leak</span></span>
+<span class="row"><span class="ln" aria-hidden="true">170</span><span class="src">            self.collectedDurations.append((str(test), elapsed))</span></span>
+<span class="row"><span class="ln" aria-hidden="true">171</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">172</span><span class="src">    def wasSuccessful(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">173</span><span class="src">        &quot;&quot;&quot;Tells whether or not this result was a success.&quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">174</span><span class="src">        # The hasattr check is for test_result&#x27;s OldResult test.  That</span></span>
+<span class="row"><span class="ln" aria-hidden="true">175</span><span class="src">        # way this method works on objects that lack the attribute.</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="4" hidden><p class="crumb">つながり</p><h3>テスト探し (TestLoader) → 束 (TestSuite)</h3><section class="edge-item"><p class="sym">呼び出し：<code>TestSuite</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">見つけたテストを束ねる入れ物を作るため (suiteClass の既定値)</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">loader.py:71</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">68</span><span class="src">    testMethodPrefix = &#x27;test&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">69</span><span class="src">    sortTestMethodsUsing = staticmethod(util.three_way_cmp)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">70</span><span class="src">    testNamePatterns = None</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">71</span><span class="src">    suiteClass = suite.TestSuite</span></span>
+<span class="row"><span class="ln" aria-hidden="true">72</span><span class="src">    _top_level_dir = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">73</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">74</span><span class="src">    def __init__(self):</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">suite.py:92</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">89</span><span class="src">            test.debug()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">90</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">91</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">92</span><span class="src">class TestSuite(BaseTestSuite):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">93</span><span class="src">    &quot;&quot;&quot;A test suite is a composite test consisting of a number of TestCases.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">94</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">95</span><span class="src">    For use, create an instance of TestSuite, then add test case instances.</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="5" hidden><p class="crumb">つながり</p><h3>テスト探し (TestLoader) → テスト1件 (TestCase)</h3><section class="edge-item"><p class="sym">呼び出し：<code>TestCase</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">TestCase を継承したクラスだけをテストとして拾うため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">loader.py:104</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">101</span><span class="src">            obj = getattr(module, name)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">102</span><span class="src">            if (</span></span>
+<span class="row"><span class="ln" aria-hidden="true">103</span><span class="src">                isinstance(obj, type)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">104</span><span class="src">                and issubclass(obj, case.TestCase)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src">                and obj not in (case.TestCase, case.FunctionTestCase)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">106</span><span class="src">            ):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">107</span><span class="src">                tests.append(self.loadTestsFromTestCase(obj))</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">case.py:371</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">368</span><span class="src">                    yield k</span></span>
+<span class="row"><span class="ln" aria-hidden="true">369</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">370</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">371</span><span class="src">class TestCase(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">372</span><span class="src">    &quot;&quot;&quot;A class whose instances are single test cases.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">373</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">374</span><span class="src">    By default, the test code itself should be placed in a method named</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="6" hidden><p class="crumb">つながり</p><h3>実行と表示 (TextTestRunner) → 束 (TestSuite)</h3><section class="edge-item"><p class="sym">呼び出し：<code>test(result) → __call__</code>（動的：つながりは未照合）</p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">束を関数のように呼び (suite の __call__ が run に回る)、記録係を渡すため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">runner.py:257</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">254</span><span class="src">            if startTestRun is not None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">255</span><span class="src">                startTestRun()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">256</span><span class="src">            try:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">257</span><span class="src">                test(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">258</span><span class="src">            finally:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">259</span><span class="src">                stopTestRun = getattr(result, &#x27;stopTestRun&#x27;, None)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">260</span><span class="src">                if stopTestRun is not None:</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">suite.py:102</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">99</span><span class="src">    subclassing, do not forget to call the base class constructor.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">100</span><span class="src">    &quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">101</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">102</span><span class="src">    def run(self, result, debug=False):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">103</span><span class="src">        topLevel = False</span></span>
+<span class="row"><span class="ln" aria-hidden="true">104</span><span class="src">        if getattr(result, &#x27;_testRunEntered&#x27;, False) is False:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">105</span><span class="src">            result._testRunEntered = topLevel = True</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="7" hidden><p class="crumb">つながり</p><h3>束 (TestSuite) → テスト1件 (TestCase)</h3><section class="edge-item"><p class="sym">呼び出し：<code>test(result) → __call__</code>（動的：つながりは未照合）</p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">束の中のテスト1件を、記録係を渡して呼ぶため (case の __call__ が run に回る)</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">suite.py:122</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">119</span><span class="src">                    continue</span></span>
+<span class="row"><span class="ln" aria-hidden="true">120</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">121</span><span class="src">            if not debug:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">122</span><span class="src">                test(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">124</span><span class="src">                test.debug()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">125</span><span class="src"></span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">case.py:634</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">631</span><span class="src">    def _callCleanup(self, function, /, *args, **kwargs):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">632</span><span class="src">        function(*args, **kwargs)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">633</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">634</span><span class="src">    def run(self, result=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">635</span><span class="src">        if result is None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">636</span><span class="src">            result = self.defaultTestResult()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">637</span><span class="src">            startTestRun = getattr(result, &#x27;startTestRun&#x27;, None)</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="8" hidden><p class="crumb">つながり</p><h3>テスト1件 (TestCase) → 結果の記録 (TestResult)</h3><section class="edge-item"><p class="sym">呼び出し：<code>startTest</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">テスト開始を記録係に知らせ、実行数を数えるため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">case.py:644</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">641</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">642</span><span class="src">            stopTestRun = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">643</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">644</span><span class="src">        result.startTest(self)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">645</span><span class="src">        try:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">646</span><span class="src">            testMethod = getattr(self, self._testMethodName)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">647</span><span class="src">            if (getattr(self.__class__, &quot;__unittest_skip__&quot;, False) or</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">result.py:59</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">56</span><span class="src">    def printErrors(self):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">57</span><span class="src">        &quot;Called by TestRunner after test run&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">58</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">59</span><span class="src">    def startTest(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">60</span><span class="src">        &quot;Called when the given test is about to be run&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">61</span><span class="src">        self.testsRun += 1</span></span>
+<span class="row"><span class="ln" aria-hidden="true">62</span><span class="src">        self._mirrorOutput = False</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="9" hidden><p class="crumb">つながり</p><h3>テスト1件 (TestCase) → 実行と表示 (TextTestRunner)</h3><section class="edge-item"><p class="sym">呼び出し：<code>addSuccess</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">成功を記録係に報告するため。記録係の実体は TextTestResult なので、画面に点が出る</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">case.py:683</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">680</span><span class="src">                        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">681</span><span class="src">                            self._addUnexpectedSuccess(result)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">682</span><span class="src">                    else:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">683</span><span class="src">                        result.addSuccess(self)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">684</span><span class="src">                return result</span></span>
+<span class="row"><span class="ln" aria-hidden="true">685</span><span class="src">            finally:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">686</span><span class="src">                # explicitly break reference cycle:</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">runner.py:96</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">93</span><span class="src">                self.stream.flush()</span></span>
+<span class="row"><span class="ln" aria-hidden="true">94</span><span class="src">        super(TextTestResult, self).addSubTest(test, subtest, err)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">95</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">96</span><span class="src">    def addSuccess(self, test):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">97</span><span class="src">        super(TextTestResult, self).addSuccess(test)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">98</span><span class="src">        t = self._theme</span></span>
+<span class="row"><span class="ln" aria-hidden="true">99</span><span class="src">        if self.showAll:</span></span></code></pre></figure></section></article><article class="view edge-view" data-group="10" hidden><p class="crumb">つながり</p><h3>実行と表示 (TextTestRunner) → 結果の記録 (TestResult)</h3><section class="edge-item"><p class="sym">呼び出し：<code>TestResult</code></p><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">表示係 TextTestResult が数える部分を TestResult から引き継ぐため</span></p><h4>呼ぶ側（use）</h4><figure class="code ok"><figcaption><span class="loc">runner.py:32</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">29</span><span class="src">        self.write(&#x27;\n&#x27;)  # text-mode streams translate to \r\n if needed</span></span>
+<span class="row"><span class="ln" aria-hidden="true">30</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">31</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">32</span><span class="src">class TextTestResult(result.TestResult):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">33</span><span class="src">    &quot;&quot;&quot;A test result class that can print formatted text results to a stream.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">34</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">35</span><span class="src">    Used by TextTestRunner.</span></span></code></pre></figure><h4>定義（def）</h4><figure class="code ok"><figcaption><span class="loc">result.py:24</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">21</span><span class="src">STDERR_LINE = &#x27;\nStderr:\n%s&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">22</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">23</span><span class="src"></span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">24</span><span class="src">class TestResult(object):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">25</span><span class="src">    &quot;&quot;&quot;Holder for test result information.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">26</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">27</span><span class="src">    Test results are automatically managed by the TestCase and TestSuite</span></span></code></pre></figure></section></article></div>
+</aside>
+</section>
+<section class="block" id="predictions">
+<h2>先に予想する</h2>
+<p class="lead">答えを開く前に、自分の予想を決めてください。</p>
+<ol class="preds"><li class="pred"><p class="q"><span class="qn">問 1</span>テストが1件も無い束を TextTestRunner で動かすと、何と表示される？</p><details><summary>予想を決めたら、答えを見る</summary><div class="answer"><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">OK ではなく NO TESTS RAN と表示される（スキップが1件でもあれば別）。</span></p><p class="check">確かめ方：<code>python -I -B -c import sys,unittest; unittest.TextTestRunner(stream=sys.stdout).run(unittest.TestSuite())</code> の標準出力に <code>NO TESTS RAN</code> が含まれるはず <span class="tag tag-muted">未実行</span><span class="hint">verify_map.py --run-checks で実行できます</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:296</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">293</span><span class="src">                infos.append(f&quot;{t.fail_info}failures={failed}{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">294</span><span class="src">            if errored:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">295</span><span class="src">                infos.append(f&quot;{t.fail_info}errors={errored}{t.reset}&quot;)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">296</span><span class="src">        elif run == 0 and not skipped:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">297</span><span class="src">            self.stream.write(f&quot;{t.warn}NO TESTS RAN{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">298</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">299</span><span class="src">            self.stream.write(f&quot;{t.passed}OK{t.reset}&quot;)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:297</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">294</span><span class="src">            if errored:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">295</span><span class="src">                infos.append(f&quot;{t.fail_info}errors={errored}{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">296</span><span class="src">        elif run == 0 and not skipped:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">297</span><span class="src">            self.stream.write(f&quot;{t.warn}NO TESTS RAN{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">298</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">299</span><span class="src">            self.stream.write(f&quot;{t.passed}OK{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">300</span><span class="src">        if skipped:</span></span></code></pre></figure></div></details></li><li class="pred"><p class="q"><span class="qn">問 2</span>成功1件・失敗1件のテストを動かしたら、最後の行は何になる？</p><details><summary>予想を決めたら、答えを見る</summary><div class="answer"><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">FAILED (failures=1)。失敗が1件でもあれば OK にならない。</span></p><p class="check">確かめ方：<code>python -I -B -c import sys,unittest
+class T(unittest.TestCase):
+    def test_a(self): pass
+    def test_b(self): self.fail(&#x27;x&#x27;)
+unittest.TextTestRunner(stream=sys.stdout).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))</code> の標準出力に <code>FAILED (failures=1)</code> が含まれるはず <span class="tag tag-muted">未実行</span><span class="hint">verify_map.py --run-checks で実行できます</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:290</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">287</span><span class="src">        t = get_theme(tty_file=self.stream).unittest</span></span>
+<span class="row"><span class="ln" aria-hidden="true">288</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">289</span><span class="src">        if not result.wasSuccessful():</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">290</span><span class="src">            self.stream.write(f&quot;{t.fail_info}FAILED{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">291</span><span class="src">            failed, errored = len(result.failures), len(result.errors)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">292</span><span class="src">            if failed:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">293</span><span class="src">                infos.append(f&quot;{t.fail_info}failures={failed}{t.reset}&quot;)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:293</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">290</span><span class="src">            self.stream.write(f&quot;{t.fail_info}FAILED{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">291</span><span class="src">            failed, errored = len(result.failures), len(result.errors)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">292</span><span class="src">            if failed:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">293</span><span class="src">                infos.append(f&quot;{t.fail_info}failures={failed}{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">294</span><span class="src">            if errored:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">295</span><span class="src">                infos.append(f&quot;{t.fail_info}errors={errored}{t.reset}&quot;)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">296</span><span class="src">        elif run == 0 and not skipped:</span></span></code></pre></figure></div></details></li><li class="pred"><p class="q"><span class="qn">問 3</span>何も指定しない TextTestRunner の出力は標準出力・標準エラーのどちらに出る？</p><details><summary>予想を決めたら、答えを見る</summary><div class="answer"><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">標準エラー。stream が None のとき sys.stderr を使う。</span></p><p class="check">確かめ方：<code>python -I -B -c import sys,io,unittest; b=io.StringIO(); sys.stderr=b; unittest.TextTestRunner().run(unittest.TestSuite()); print(&#x27;captured:&#x27;, &#x27;NO TESTS RAN&#x27; in b.getvalue())</code> の標準出力に <code>captured: True</code> が含まれるはず <span class="tag tag-muted">未実行</span><span class="hint">verify_map.py --run-checks で実行できます</span></p><figure class="code ok"><figcaption><span class="loc">runner.py:197</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">194</span><span class="src">        Subclasses should accept **kwargs to ensure compatibility as the</span></span>
+<span class="row"><span class="ln" aria-hidden="true">195</span><span class="src">        interface changes.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">196</span><span class="src">        &quot;&quot;&quot;</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">197</span><span class="src">        if stream is None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">198</span><span class="src">            stream = sys.stderr</span></span>
+<span class="row"><span class="ln" aria-hidden="true">199</span><span class="src">        self.stream = _WritelnDecorator(stream)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">200</span><span class="src">        self.descriptions = descriptions</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">runner.py:198</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">195</span><span class="src">        interface changes.</span></span>
+<span class="row"><span class="ln" aria-hidden="true">196</span><span class="src">        &quot;&quot;&quot;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">197</span><span class="src">        if stream is None:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">198</span><span class="src">            stream = sys.stderr</span></span>
+<span class="row"><span class="ln" aria-hidden="true">199</span><span class="src">        self.stream = _WritelnDecorator(stream)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">200</span><span class="src">        self.descriptions = descriptions</span></span>
+<span class="row"><span class="ln" aria-hidden="true">201</span><span class="src">        self.verbosity = verbosity</span></span></code></pre></figure></div></details></li><li class="pred"><p class="q"><span class="qn">問 4</span>テストが1件も見つからないとき、プロセスの終了コードは？</p><details><summary>予想を決めたら、答えを見る</summary><div class="answer"><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">5。成功の 0 とも失敗の 1 とも区別される。</span></p><p class="check">確かめ方：<code>python -I -B -c import sys,types,unittest
+m=types.ModuleType(&#x27;m&#x27;)
+try:
+    unittest.main(module=m, argv=[&#x27;p&#x27;], testRunner=unittest.TextTestRunner(stream=sys.stdout))
+except SystemExit as e:
+    print(&#x27;exit&#x27;, e.code)</code> の標準出力に <code>exit 5</code> が含まれるはず <span class="tag tag-muted">未実行</span><span class="hint">verify_map.py --run-checks で実行できます</span></p><figure class="code ok"><figcaption><span class="loc">main.py:11</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">8</span><span class="src">from .signals import installHandler</span></span>
+<span class="row"><span class="ln" aria-hidden="true">9</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">10</span><span class="src">__unittest = True</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">11</span><span class="src">_NO_TESTS_EXITCODE = 5</span></span>
+<span class="row"><span class="ln" aria-hidden="true">12</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">13</span><span class="src">MAIN_EXAMPLES = &quot;&quot;&quot;\</span></span>
+<span class="row"><span class="ln" aria-hidden="true">14</span><span class="src">Examples:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:274</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">271</span><span class="src">        if self.exit:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:275</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">272</span><span class="src">            if not self.result.wasSuccessful():</span></span>
+<span class="row"><span class="ln" aria-hidden="true">273</span><span class="src">                sys.exit(1)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">274</span><span class="src">            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">275</span><span class="src">                sys.exit(_NO_TESTS_EXITCODE)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">276</span><span class="src">            else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">277</span><span class="src">                sys.exit(0)</span></span>
+<span class="row"><span class="ln" aria-hidden="true">278</span><span class="src"></span></span></code></pre></figure></div></details></li><li class="pred"><p class="q"><span class="qn">問 5</span>`python -m unittest` に何も指定しないと、どのフォルダのどんな名前のファイルが対象になる？</p><details><summary>予想を決めたら、答えを見る</summary><div class="answer"><p class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">カレントフォルダ以下の test*.py。ファイル名が test で始まらないものは対象外。大文字と小文字を区別するかは OS による（Windows では区別しない）。</span></p><p class="check">確認コマンドなし（コードを読んで確かめてください） <span class="tag tag-muted">未実行</span></p><figure class="code ok"><figcaption><span class="loc">main.py:232</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">229</span><span class="src">        return parser</span></span>
+<span class="row"><span class="ln" aria-hidden="true">230</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">231</span><span class="src">    def _do_discovery(self, argv, Loader=None):</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">232</span><span class="src">        self.start = &#x27;.&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">233</span><span class="src">        self.pattern = &#x27;test*.py&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">234</span><span class="src">        self.top = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">235</span><span class="src">        if argv is not None:</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:233</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">230</span><span class="src"></span></span>
+<span class="row"><span class="ln" aria-hidden="true">231</span><span class="src">    def _do_discovery(self, argv, Loader=None):</span></span>
+<span class="row"><span class="ln" aria-hidden="true">232</span><span class="src">        self.start = &#x27;.&#x27;</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">233</span><span class="src">        self.pattern = &#x27;test*.py&#x27;</span></span>
+<span class="row"><span class="ln" aria-hidden="true">234</span><span class="src">        self.top = None</span></span>
+<span class="row"><span class="ln" aria-hidden="true">235</span><span class="src">        if argv is not None:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">236</span><span class="src">            # handle command line args for test discovery</span></span></code></pre></figure><figure class="code ok"><figcaption><span class="loc">main.py:125</span><span class="tag tag-ok">照合済み</span></figcaption><pre><code><span class="row"><span class="ln" aria-hidden="true">122</span><span class="src">            if not self.tests:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">123</span><span class="src">                # this allows &quot;python -m unittest -v&quot; to still work for</span></span>
+<span class="row"><span class="ln" aria-hidden="true">124</span><span class="src">                # test discovery.</span></span>
+<span class="row hit"><span class="ln" aria-hidden="true">125</span><span class="src">                self._do_discovery([])</span></span>
+<span class="row"><span class="ln" aria-hidden="true">126</span><span class="src">                return</span></span>
+<span class="row"><span class="ln" aria-hidden="true">127</span><span class="src">        else:</span></span>
+<span class="row"><span class="ln" aria-hidden="true">128</span><span class="src">            self._main_parser.parse_args(argv[1:], self)</span></span></code></pre></figure></div></details></li></ol>
+</section>
+<section class="block" id="unknowns">
+<h2>分かっていないこと</h2>
+<ul class="unknowns"><li>失敗・エラー時の経路 (case.py の _Outcome.testPartExecutor から addFailure/addError、tracebackの整形) は表示側の出力しか読んでおらず、詳細は追っていない。</li><li>setUpClass/setUpModule の失敗時の挙動 (suite.py の _handleClassSetUp など) は呼び出し位置のみ確認し、中身は読んでいない。</li><li>束・テストの呼び出し (runner.py:257, suite.py:122) は test(result) という __call__ 経由の動的な呼び出しで、行の上では run という名前が出ない。</li><li>main.py の `if __name__ == &#x27;__main__&#x27;` (132行) は、このモジュール名が unittest.main になるため `-m unittest` では真にならないと読んだが、実行では確かめていない。</li><li>-k, -f, -b, -c, --durations, load_tests, 名前指定 (python -m unittest mod.Class) の分岐は主要な流れから外し、詳しく読んでいない。</li><li>出力の色 (theme) の仕組み (get_theme, _theme) は読んでいない。</li><li>Windows での実行結果だけを想定している。他 OS での差は確認していない。</li><li>説明文は独立したAIが照合した。初回は混ぜた誤り6件中5件の発見にとどまり、指摘を直して再レビューした。経緯は docs/TRIAL.md。人による確認は未実施。</li></ul>
+</section>
+<section class="block" id="checks">
+<h2>機械照合の詳細</h2>
+<p class="muted">この照合で確かめるのは、引用行・参照・ハッシュなどの機械的な事実だけです。AIの説明（role / why / what / answer）の意味は照合しておらず、未検証です。</p>
+<dl class="facts-dl"><div><dt>引用コード</dt><dd>92 件中 92 件が実ファイルの行と一致</dd></div><div><dt>ファイルのハッシュ</dt><dd>8 件中 8 件が一致</dd></div><div><dt>網羅率</dt><dd>100.0%（対象 8 件中 8 件、除外 5 件）</dd></div><div><dt>予想の確認コマンド</dt><dd>未実行（このページは実行しません）</dd></div><div><dt>説明の意味</dt><dd>未検証（独立したレビューが必要）</dd></div></dl>
+<h3>警告</h3><ul class="issues"><li><code>edge_dynamic</code> edges[6]：動的な呼び出しです。行の一致だけを照合し、つながりは未照合です（独立レビューで確かめてください）</li><li><code>edge_dynamic</code> edges[7]：動的な呼び出しです。行の一致だけを照合し、つながりは未照合です（独立レビューで確かめてください）</li></ul><h3>対象外にしたもの</h3><ul class="issues"><li><code>mock.py</code> unittest.mock はテストの道具で、`-m unittest` の実行の流れには出てこない</li><li><code>async_case.py</code> async テスト用の TestCase。代表的な同期テストの流れの外</li><li><code>signals.py</code> -c/--catch (Ctrl-C 処理) を付けたときだけ使われる</li><li><code>util.py</code> 表示用の補助関数 (名前整形・差分) で流れの本筋ではない</li><li><code>_log.py</code> assertLogs 用。流れの外</li></ul>
+</section>
+</main>
+<footer><p>render_map.py が生成した単一の HTML です。外部への通信はありません。</p></footer>
+<script type="application/json" id="map-data">{"flows":[{"steps":[{"node":0,"group":null},{"node":1,"group":0},{"node":2,"group":1},{"node":1,"group":1},{"node":5,"group":2},{"node":3,"group":6},{"node":4,"group":7},{"node":5,"group":9},{"node":5,"group":null},{"node":1,"group":2}]}],"groups":[{"u":0,"v":1},{"u":1,"v":2},{"u":1,"v":5},{"u":1,"v":6},{"u":2,"v":3},{"u":2,"v":4},{"u":5,"v":3},{"u":3,"v":4},{"u":4,"v":6},{"u":4,"v":5},{"u":5,"v":6}],"nodeGroups":[[0],[0,1,2,3],[1,4,5],[4,6,7],[5,7,8,9],[2,6,9,10],[3,8,10]]}</script>
+<script>
+(function(){
+'use strict';
+var D = JSON.parse(document.getElementById('map-data').textContent);
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+var graph = $('.graph'), views = $$('#panel .view'), back = $('#back');
+var prevB = $('#prev'), nextB = $('#next'), counter = $('#counter'), bar = $('#bar'), sel = $('#flow-select');
+var flow = 0, step = 0, mode = D.flows.length ? 'flow' : 'none';
+
+function show(el){ views.forEach(function(v){ v.hidden = (v !== el); }); }
+function highlight(nodes, groups){
+  if (!graph) return;
+  graph.classList.toggle('has-focus', nodes.length + groups.length > 0);
+  $$('.node', graph).forEach(function(n){ n.classList.toggle('on', nodes.indexOf(+n.getAttribute('data-node')) >= 0); });
+  $$('.edge', graph).forEach(function(e){ e.classList.toggle('on', groups.indexOf(+e.getAttribute('data-group')) >= 0); });
+}
+function renderFlow(){
+  if (!D.flows.length) return;
+  mode = 'flow';
+  var f = D.flows[flow], s = f.steps[step];
+  show($('.step-view[data-flow="' + flow + '"][data-step="' + step + '"]'));
+  highlight(s.node === null ? [] : [s.node], s.group === null ? [] : [s.group]);
+  counter.textContent = (step + 1) + ' / ' + f.steps.length;
+  prevB.disabled = step === 0;
+  nextB.disabled = step === f.steps.length - 1;
+  bar.style.width = ((step + 1) / f.steps.length * 100).toFixed(1) + '%';
+  back.hidden = true;
+}
+function go(delta){
+  if (!D.flows.length) return;
+  if (mode !== 'flow') { renderFlow(); return; }
+  var n = D.flows[flow].steps.length, t = Math.max(0, Math.min(n - 1, step + delta));
+  if (t !== step) { step = t; renderFlow(); }
+}
+function selectNode(i){
+  mode = 'node';
+  show($('.node-view[data-node="' + i + '"]'));
+  highlight([i], D.nodeGroups[i] || []);
+  back.hidden = !D.flows.length;
+}
+function selectGroup(g){
+  mode = 'edge';
+  var gr = D.groups[g];
+  show($('.edge-view[data-group="' + g + '"]'));
+  highlight([gr.u, gr.v], [g]);
+  back.hidden = !D.flows.length;
+}
+$$('.node').forEach(function(n){
+  var i = +n.getAttribute('data-node');
+  n.addEventListener('click', function(){ selectNode(i); });
+  n.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(i); }
+  });
+});
+$$('.edge').forEach(function(e){
+  e.addEventListener('click', function(){ selectGroup(+e.getAttribute('data-group')); });
+});
+$$('.link').forEach(function(b){
+  b.addEventListener('click', function(){ selectGroup(+b.getAttribute('data-group')); });
+});
+if (prevB) prevB.addEventListener('click', function(){ go(-1); });
+if (nextB) nextB.addEventListener('click', function(){ go(1); });
+if (back) back.addEventListener('click', function(){ renderFlow(); });
+if (sel) sel.addEventListener('change', function(){ flow = +sel.value; step = 0; renderFlow(); });
+document.addEventListener('keydown', function(ev){
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  var t = ev.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); }
+  else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
+  else if (ev.key === 'Escape' && mode !== 'flow') { renderFlow(); }
+});
+if (D.flows.length) renderFlow();
+})();
+</script>
+</body>
+</html>

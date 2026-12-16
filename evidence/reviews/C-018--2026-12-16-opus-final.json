@@ -1,0 +1,15 @@
+{
+ "claim": "C-018",
+ "claim_sha256": "d0171b50b081a99ac985e50c90769a3c24f2bf933822bd980f920bb78a9447d9",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "Bainbridge 1983 PDF（保存済み tool-results/webfetch-1797430252164-mys20s.pdf を pdftotext）: 'Unfortunately, physical skills deteriorate when they are not used' : anchor一致、節 1.1.1（1.1 Tasks after automation 内）",
+  "同上 : 'this type of knowledge develops only through use and feedback about its effectiveness'（1.1.2 Cognitive skills）: 「使うことと結果の手応えでしか育たない」と一致",
+  "https://arxiv.org/abs/2601.20245 : 'AI use impairs conceptual understanding, code reading, and debugging abilities' : anchor一致。randomized experiments",
+  "https://arxiv.org/html/2601.20245 : '52 participants ... 26 for each'、Trio 1ライブラリ、課題直後のクイズ : 「約50人、1つのライブラリ、直後のテスト」と一致",
+  "https://arxiv.org/abs/2601.20245 : 'six distinct AI interaction patterns, three of which involve cognitive engagement and preserve learning outcomes' : 限界節の最終文と一致"
+ ],
+ "note": "題名「育たず、保てない」はやや強いが、限界節が範囲（工程制御の論考、短期・少人数）と反対方向の結果を開示しているため可。規則行: kit/AGENTS.template.md:38 [C-018][C-019] = 支持（「1問だけ」「手がかりを先に」は運用上の詳細）。kit/skills/keep-judgement/SKILL.md:51『自動で任せるに移さない。使わない力は落ちることがある（反対の結果もある[C-022]）、人に選んでもらう[C-018]』= 支持。"
+}

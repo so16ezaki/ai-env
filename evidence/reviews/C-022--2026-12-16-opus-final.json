@@ -1,0 +1,14 @@
+{
+ "claim": "C-022",
+ "claim_sha256": "2668fa4b079465f017276c1d02015c988fc92b82913a74bce6a5fe1005431064",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "Casner 2014 PDF（保存済み tool-results/webfetch-1797430182778-b20zlk.pdf を pdftotext）: 'We found pilots' instrument scanning and manual control skills to be mostly intact' : anchor一致",
+  "同上 : '16 airline pilots ... Boeing 747-400 simulator'、認知課題（位置の追跡、次の手順、計器故障の認識）で問題が多い、'associated with measures of how often pilots engaged in task-unrelated thought' : 論拠と一致",
+  "https://wrap.warwick.ac.uk/id/eprint/191005 : 'decreased significantly from 28·4% (226 of 795) ... to 22·4% (145 of 648)'、retrospective observational、ポーランド4施設 : 一致",
+  "Europe PMC (doi:10.1055/a-2858-7084) : 'prospective, multicenter, registry-based, pragmatic'、'13 endoscopists ... 5013 colonoscopies'、主要評価項目 PDR-5、'no upskilling or deskilling was observed' : 一致"
+ ],
+ "note": "反対の結果と指標の違いまで開示しており広げすぎなし。規則行: kit/skills/keep-judgement/SKILL.md:8『守るのは打鍵の量ではなく考える技能』[C-022]『主に操縦士16人の研究による』= 支持。同:51『（反対の結果もある [C-022]）』= 支持。"
+}

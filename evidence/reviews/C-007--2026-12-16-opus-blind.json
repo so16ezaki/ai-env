@@ -1,0 +1,12 @@
+{
+ "claim": "C-007",
+ "claim_sha256": "8c3a49780b4d33ac87e6ac9e39299ac1c1130f4f3c84b490ab19c22417434564",
+ "by": "agent:claude-opus (blind subagent)",
+ "at": "2026-12-16T13:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "全出典を開いて論拠と照合",
+  "主張の広げすぎと限界の欠落を確認"
+ ],
+ "note": "誤りを2件混ぜた13件の一括監査。混ぜた2件は両方発見。"
+}

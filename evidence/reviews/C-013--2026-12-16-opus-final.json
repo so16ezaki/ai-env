@@ -1,0 +1,14 @@
+{
+ "claim": "C-013",
+ "claim_sha256": "7323177067664fe6602773cabcb0eb473fdb4dedda4871b93a0f0a8ebdaa921a",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/html/2602.17838v1 : 'summary accuracy decreases sharply with complexity from 76.5% for single functions to 17.3% for multi-threaded systems' : anchor・GPT-4の数字とも一致（Abstract）",
+  "https://arxiv.org/html/2602.17838v1 : 'GPT-5.2 detects 85.3% of mutations compared to GPT-4's 49.3%'、標本は人が書いたLBPP（主に単一関数、著者は best-case setting と表現）: 限界節と一致",
+  "https://arxiv.org/html/2602.17838v1 : 'Whether GPT-5.2 maintains performance on the complex multi-class and multi-threaded code remains an open question' : 差し替え後の「複雑なコードでのGPT-5.2の性能は、この論文では未検証」と一致",
+  "https://arxiv.org/html/2510.24428v5 : Limitations > Evaluation Methodology 'which may introduce model-specific biases despite our mitigation strategies' : 一致"
+ ],
+ "note": "全文を読み直した。前回の指摘（GPT-5.2が複雑なコードでも同程度という原典にない記述）は「未検証」に直っており、原典と一致する。著者が低下を予想している点も書き足せるが、必須ではない。論拠・限界のほかの数字、対象、場所の表記は原典どおり。主張の後半（誤りを混ぜた独立レビュー）は原典から直接は出ない設計判断だが、限界節最終文「行の照合が通っても意味が正しいとは限らない」からの帰結として広げすぎではない。規則行: kit/skills/code-map/SKILL.md:38『行の照合では、説明の意味が正しいかは分からない』[C-013] = 支持。"
+}

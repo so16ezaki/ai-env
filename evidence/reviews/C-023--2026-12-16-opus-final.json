@@ -1,0 +1,15 @@
+{
+ "claim": "C-023",
+ "claim_sha256": "2b7eaea5b5866c1434451df3e5811edf0aff8f6ce8a64d828d82e75cb0a0f52a",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "Bainbridge 1983 PDF（pdftotext）2.3 : 'it can be important to maintain manual skills. One possibility is to allow the operator to use hands-on control for a short period in each shift ... simulator practice' : anchor一致",
+  "同上 : 'training must be concerned with general strategies rather than specific responses' : 「一般的な方略の訓練」と一致",
+  "同上 2.1 : 'It would be a mistake, however, to increase artificially the rate of computer failure as the operator will then not trust the system' : 一致。予告の有無には触れない（限界節どおり）",
+  "https://arxiv.org/abs/2402.11364 : 'a shift in users' roles from production to evaluation'、'make easy tasks easier and hard tasks harder'、既往研究の整理 : 一致",
+  "https://artificialintelligenceact.eu/article/14/ : 14(4) 'shall be provided to the deployer in such a way that natural persons ... are enabled'、(b) automation bias、(d) 使わない・覆す、(e) 停止 : 一致。非公式サイトであることは限界節で開示"
+ ],
+ "note": "規則行: kit/skills/keep-judgement/SKILL.md:40『答えの一致より候補の減らし方を振り返る』[C-023] = 支持（general strategies に対応）。"
+}

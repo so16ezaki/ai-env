@@ -1,0 +1,12 @@
+{
+ "claim": "C-017",
+ "claim_sha256": "8430f4ddb9b16f30cc2e5bd090c6d42fac0a97b7ab49b453a7d3cc818e565d6c",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arm-software.github.io/CMSIS_5/SVD/html/svd_Format_pg.html : 'Each peripheral contains at least one register.' : anchor一致。ただし語句が載るのは小見出し 'CMSIS-SVD Hierarchy Levels' 内（locator 'SVD File Format' はページ名としては可）",
+  "同上 : peripheral が 'may be associated with one or more interrupts'、register、field（'chunks of bits'）、enumeration : 論拠の列挙と一致"
+ ],
+ "note": "論拠後半（転記の誤りが入る段階が少ない）は推論と限界節で明示。locator はページ名で、語句の小見出しは 'CMSIS-SVD Hierarchy Levels'。書き足すと探しやすいが実害は小さい。規則行: kit/skills/doc-grounded-change/SKILL.md:30『SVDやヘッダーがあれば先に使い、資料の表と突き合わせる』[C-017] = 支持。"
+}

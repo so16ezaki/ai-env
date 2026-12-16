@@ -1,0 +1,17 @@
+{
+ "claim": "C-010",
+ "claim_sha256": "73dce4aeace549cdc49f37dd283228755d0faca8df960a80f3d5c9a31768727a",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2507.09089 : アンカー 'allowing AI actually increases completion time' : 抄録に逐語であり（'by 19%'）",
+  "同 : 'developers estimate that allowing AI reduced completion time by 20%' : 論拠の『約20%速くなったと感じた』『実測は19%遅かった』と一致",
+  "https://metr.org/blog/2026-02-24-uplift-update/ : 題 : 'We are Changing our Developer Productivity Experiment Design' : sources の title と一致",
+  "同 : アンカー 'the true speedup could be much higher' : 最初の見出しより前の導入部に逐語であり、新しい locator と一致",
+  "同 : 'likely that our estimate reported above is a lower-bound on the true productivity effects' : 論拠の『真の効果はより大きい可能性』と一致（前の版の逆向きの記述は直っている）",
+  "同 : 'our data is only very weak evidence for the size of this increase' : 『証拠としては弱く』と一致。AIなしを嫌う開発者が抜け、30〜50%が一部の課題を出さなかった、という選択の偏りの記述も論拠と一致",
+  "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents : アンカー '20-50 simple tasks drawn from' : 'In reality, 20-50 simple tasks drawn from real failures is a great start.' 逐語であり。'Step 0. Start early' は見出しではなく 'Collect tasks for the initial eval dataset' 節内の太字の見出し語だが、場所の指し方としては通じる"
+ ],
+ "note": "全文を読み直した。前回の2点（効果の向きが逆、存在しない 'Results' という locator）はどちらも直っている。細かい点: 『証拠としては弱い』は原文では増加の大きさについての弱さで、論拠の文脈とも合う。規則: kit/AGENTS.template.md:46 [C-010] 支持。"
+}

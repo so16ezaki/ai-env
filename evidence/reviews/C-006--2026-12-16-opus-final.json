@@ -1,0 +1,14 @@
+{
+ "claim": "C-006",
+ "claim_sha256": "519f9df2058dd253b351bc2581c1498dcab85a62f52bb221a95e220899e29618",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://code.claude.com/docs/en/memory : アンカー 'They aren't enforced configuration' : 'CLAUDE.md vs auto memory' 節（保存テキストの30〜45行目）に逐語であり、続けて PreToolUse hook を勧める",
+  "https://code.claude.com/docs/en/best-practices : アンカー 'A prompt alone can't guarantee' : 保存テキストの38行目、最初の見出しより前の導入部に逐語であり。新しい locator '導入部, Enforce the rules that can't have exceptions' と一致",
+  "同 : 'Enforce the rules that can't have exceptions' 節 : 'If something has to happen every time, make it a hook, a deny rule, or a managed setting' があり、論拠と一致",
+  "同 : 'A prompt or agent hook asks another model to decide, so it isn't deterministic either' : 限界と一致"
+ ],
+ "note": "全文を読み直した。本文は前の版と同じで、locator の場所のずれは解消。主張の『OSの権限、別アカウント』は原典の『文章でなく強制手段で守る』の一般化で、実害なし。source id 'cc-hooks' がbest-practicesを指すのは名前の不一致だが、判定には響かない。規則: kit/INSTALL.md:53 [C-006] 支持。"
+}

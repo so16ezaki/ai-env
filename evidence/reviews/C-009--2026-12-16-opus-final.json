@@ -1,0 +1,15 @@
+{
+ "claim": "C-009",
+ "claim_sha256": "249b7e704f9a5aa9f3e190186ac1fc4dec401629c5786bf5230d947de7886187",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://agents.md/ : アンカー 'AGENTS.md is just standard Markdown' : FAQ 'Are there required fields?' に逐語であり",
+  "https://agentskills.io/specification : アンカー 'Must match the parent directory name' : name 欄の制約に逐語であり。必須は name と description のみで『必須項目の少ない』と一致",
+  "https://code.claude.com/docs/en/memory : アンカー 'requires Claude Code v2.1.277 or later' : 'Reading AGENTS.md directly requires Claude Code v2.1.277 or later.' 逐語であり",
+  "同 : 読まない条件 : 'a CLAUDE.md, .claude/CLAUDE.md, or CLAUDE.local.md in your working directory or a directory above it' が数えられる、と記載。限界の3ファイルと『作業フォルダかその上』に一致。~/.claude/CLAUDE.md は数えない点も矛盾なし",
+  "同 : 'import it from a CLAUDE.md' と 'Before v2.1.281, some sessions, such as those on Amazon Bedrock ... read CLAUDE.md files only' : 論拠の『CLAUDE.mdから取り込める』、規則の『接続先が直接読まない場合』を支える"
+ ],
+ "note": "規則: kit/INSTALL.md:50 [C-009] 支持（ファイル名・場所の条件が原典と一致）。kit/skills/evidence-audit/SKILL.md:16 はC-009を見本として名指すだけで根拠引用ではないため対象外。"
+}

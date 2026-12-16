@@ -1,0 +1,16 @@
+{
+ "claim": "C-005",
+ "claim_sha256": "6b39236176192db6327feaef71ac8f2080d6860a698751031f7730b28c6186de",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents : アンカー 'treated as a finite resource' : 'Why context engineering is important to building capable agents' 節に 'must be treated as a finite resource with diminishing marginal returns' と逐語であり（WebFetch に見出しの所在を尋ねた回答による）",
+  "同 : アンカー 'maintain lightweight identifiers' : 'Context retrieval and agentic search' 節に逐語であり",
+  "同 : アンカー 'returns only a condensed, distilled summary' : 'Sub-agent architectures' 節に逐語であり",
+  "同 : 'runtime exploration is slower than retrieving pre-computed data' : 限界の『実行時の探索は遅くなる』と一致",
+  "https://arxiv.org/abs/2307.03172 : アンカー 'even for explicitly long-context models' : 抄録に逐語であり。中央で劣化、先頭・末尾で高い",
+  "同 : 課題 : multi-document QA と key-value retrieval の2種で、限界と一致"
+ ],
+ "note": "全文を読み直した。本文は前の版と同じで、locator に3節目が加わり、3つのアンカーの所在と一致した。規則: kit/AGENTS.template.md:26 [C-005] 支持。"
+}

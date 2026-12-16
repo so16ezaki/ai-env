@@ -1,0 +1,15 @@
+{
+ "claim": "C-008",
+ "claim_sha256": "dfad3445a01686c7b3bd059e5e6beef41a2d07bc8b197d9ab3abe9fd19002db0",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf（保存済みPDFをpdftotextで本文化）: アンカー 'Automation bias can exacerbate other risks' : 2.7 Human-AI Configuration に逐語であり",
+  "同 : 2.2 Confabulation : 'generate and confidently present erroneous or false content' があり、『自信を持って誤りを述べる現象』と一致。'confabulated logic or citations' の記述もあり",
+  "同 : MS-2.5-003 : 'Review and verify sources and citations in GAI system outputs' があり、『出典と引用の確認を対策に含める』と一致",
+  "https://arxiv.org/abs/2211.03622 : アンカー 'wrote significantly less secure code' : 逐語であり（'than those without access'）",
+  "同 : 'more likely to believe they wrote secure code' と 'codex-davinci-002' : 論拠・限界と一致"
+ ],
+ "note": "注意: MS-2.5-003 は『予備導入時のリスク測定と継続監視』の文脈の対策で、個々の作業の手順ではない。主張はそこから一般化しているが、誤りではない。規則: kit/AGENTS.template.md:31 [C-002][C-008] 支持、:33『引用は原典を開いて確かめる』[C-008] 支持（『開けなければ未確認と書く』はC-014側で、本件の担当外）。"
+}

@@ -1,0 +1,14 @@
+{
+ "claim": "C-003",
+ "claim_sha256": "5049e15dc25fab33919ab28c97d197cfe2b777328ddd5dee5c7011667b44aee4",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://code.claude.com/docs/en/best-practices : アンカー 'Claude stops when the work looks done' : 'Give Claude a check to run' 節の冒頭に逐語であり",
+  "同 : 'Give Claude something it can run that comes back pass or fail' : 論拠の『合否を返す確認手段』と一致",
+  "同 : 'ask Claude for evidence: the command it ran and its output' : 論拠の『証拠の提示』と主張の『コマンドと結果を添える』と一致",
+  "同 : 比較実験・測定の記述を measur/study/experiment/compar/% で全文検索 : 該当なし。新しい限界『提供元の実務上の助言で、比較実験ではない』は原典の実態と一致"
+ ],
+ "note": "全文を読み直した。前回の誤り（『比較実験で効果を確かめた』）は直っている。前の版にあった『自社製品に限られる』が消えたが、論拠で『Claude Codeの公式ガイド』と出所を示しているので実害なし（『自社製品向けの助言』と残す方が親切ではある）。主張の『作業の前に決める』は原典に明示はないが、確認手段を先に渡す趣旨から読める範囲。規則: kit/AGENTS.template.md:24 [C-003] 支持、:43 [C-003] 支持。"
+}

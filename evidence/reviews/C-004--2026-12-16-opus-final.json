@@ -1,0 +1,15 @@
+{
+ "claim": "C-004",
+ "claim_sha256": "d75b7734f91eea6271ef002fb9bd26397a38ec4e0172049a699749d53a98a73c",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2404.13076 : アンカー 'a linear correlation between self-recognition capability' : 逐語であり（'... and the strength of self-preference bias'、fine-tuning による発見）",
+  "同 : 'such as GPT-4 and Llama 2' : 限界の『GPT-4とLlama 2世代』と一致",
+  "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents : アンカー 'typically combine three types of graders' : 'Agent evaluations typically combine three types of graders: code-based, model-based, and human.' 逐語であり",
+  "同 : 較正 : 'Requires calibration with human graders for accuracy'、'LLM-as-judge graders should be closely calibrated with human experts' があり、論拠の『人に合わせて較正』と一致（ただしアンカーの文とは別の箇所）",
+  "同 : 見出し（WebFetch回答）: 'Types of graders for agents' は 'How to evaluate AI agents' の下に実在し、アンカーはその節内"
+ ],
+ "note": "人による最終判定とAI/人の区別記録を『出典から直接出る結論ではなく運用上の判断』と明示しており、広げすぎを自ら避けている。細かい点: 相関はファインチューニングで操作した条件での発見なので、限界に一言足すとよりよいが実害なし。規則: kit/AGENTS.template.md:34『作成に関わっていない文脈のエージェントにも確認させる。できれば別のモデル。AIの確認だけで合格にしない』[C-004] は支持（自己優遇の報告と、モデル採点を人で較正する出典の組合せから読める範囲。番号の後ろの『AIの確認を人の確認として記録しない』は番号の外で、運用上の判断）。"
+}

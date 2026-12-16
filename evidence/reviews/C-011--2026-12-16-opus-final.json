@@ -1,0 +1,15 @@
+{
+ "claim": "C-011",
+ "claim_sha256": "d10e652b0a82629be31c8aa6380fc63df991f6a99efcff35e8d3d826e8fc4853",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://hci.stanford.edu/courses/cs448b/papers/Tversky_AnimationFacilitate_IJHCS02.pdf（保存済みPDFをpdftotextで本文化）: アンカー 'Judicious use of interactivity may overcome' : 抄録に逐語であり。直前に 'Animations are often too complex or too fast to be accurately perceived' があり論拠と一致",
+  "https://www.leibniz-ipn.de/en/research/publications/instructional-animation-versus-static-pictures-a-meta-analysis : アンカー 'representational rather than decorational' : 逐語であり（d = 0.40）",
+  "同 : 数値 : 全体 d=0.37、video-based d=0.76、procedural-motor d=1.06 : 限界の数値と一致。26研究・76比較",
+  "https://2011.icse-conferences.org/content/software-systems-cities-controlled-experiment.html : アンカー 'few have been empirically evaluated' : 逐語であり。'statistically significant increase in terms of task correctness and decrease in task completion time'（41人）: 論拠と一致。本文はこのページにはなく、限界の『抄録だけ確認』と一致",
+  "https://soarsmu.github.io/papers/2018/Xia2018ProgramComprehension.pdf（保存済みPDFをpdftotextで本文化）: アンカー 'amounting to 3,148 working hours' : 抄録に逐語であり。'58% of their time'、'frequently use web browsers and document editors' : 論拠と一致"
+ ],
+ "note": "限界でWebページ型の直接比較がないこと、動画が劣るとは言えないことを明示しており、広げすぎを抑えている。Wettelの比較対象（Eclipse+Excel等の基準群）は抄録だけでは書かれておらず、『可視化ツールを使った群』は抄録の表現の範囲。規則: kit/AGENTS.template.md:45 [C-011][C-014] 支持（規則自身が『番号の根拠は問題の側でスキルの効果を示すものではない』と範囲を限っている）。"
+}

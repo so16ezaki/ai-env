@@ -1,0 +1,11 @@
+{
+ "claim": "C-022",
+ "claim_sha256": "2668fa4b079465f017276c1d02015c988fc92b82913a74bce6a5fe1005431064",
+ "by": "agent:claude-opus (blind subagent)",
+ "at": "2026-12-16T17:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "訂正後の本文を原典の該当箇所と再照合"
+ ],
+ "note": "初回はC-022に誤りを1件混ぜた写しで監査し、発見。指摘を直した版の再確認。"
+}

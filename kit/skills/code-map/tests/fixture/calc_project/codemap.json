@@ -1,0 +1,269 @@
+{
+ "schema": 1,
+ "project": "calc（テスト用の小さな電卓）",
+ "question": "「1+2*3」と入力すると、どの順でどこが動いて「7」と表示されるのか？",
+ "generated": {
+  "by": "human:fixture",
+  "at": "2026-12-16T00:00:00Z"
+ },
+ "files": {
+  "cli.py": "b46a2464900b094fea1a72d6110fc5a25cef305346106b5aa3093f04b0c3ec3e",
+  "report.py": "bed689f3a0ed15ce5dc0d71391e949f8f07173c105b795e8662763dd78efbb01",
+  "evaluator.py": "11a6c53e674195512415917b2c35348d403cd365f6147aefa9aae2bf2ffcf5ee",
+  "tokenizer.py": "a9a5c315007494151a02c195700d0bac383c7b40a47e46e48df728a499f07f8a"
+ },
+ "excluded": [
+  {
+   "pattern": "tools/**",
+   "why": "開発用の計測スクリプトで、実行の流れに関わらない"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "cli",
+   "name": "コマンド入口",
+   "role": "コマンドラインの引数を受け取り、結果を1行で表示する。",
+   "files": [
+    "cli.py"
+   ],
+   "evidence": [
+    {
+     "path": "cli.py",
+     "line": 7,
+     "text": "def main(argv):"
+    },
+    {
+     "path": "cli.py",
+     "line": 11,
+     "text": "print(render_result(argv[1]))"
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "name": "結果の整形",
+   "role": "式を計算させ、「式 = 値」の形の文字列にする。HTMLに埋め込む形も作れる。",
+   "files": [
+    "report.py"
+   ],
+   "evidence": [
+    {
+     "path": "report.py",
+     "line": 8,
+     "text": "return f\"{expression} = {value}\""
+    },
+    {
+     "path": "report.py",
+     "line": 12,
+     "text": "# 埋め込み用：引用符と </script> を含む行（表示が壊れないかの確認用）"
+    },
+    {
+     "path": "report.py",
+     "line": 14,
+     "text": "return '<script>var r = \"' + body + '\";</script>'"
+    }
+   ]
+  },
+  {
+   "id": "evaluator",
+   "name": "計算器",
+   "role": "字句を読み、掛け算・割り算を足し算・引き算より先に計算する。",
+   "files": [
+    "evaluator.py"
+   ],
+   "evidence": [
+    {
+     "path": "evaluator.py",
+     "line": 23,
+     "text": "def _product(tokens):"
+    },
+    {
+     "path": "evaluator.py",
+     "line": 28,
+     "text": "value = value * right if op == \"*\" else value / right"
+    }
+   ]
+  },
+  {
+   "id": "tokenizer",
+   "name": "字句分解",
+   "role": "式の文字列を、数と演算記号の並びに分ける。",
+   "files": [
+    "tokenizer.py"
+   ],
+   "evidence": [
+    {
+     "path": "tokenizer.py",
+     "line": 6,
+     "text": "def tokenize(expression):"
+    },
+    {
+     "path": "tokenizer.py",
+     "line": 19,
+     "text": "raise ValueError(f\"使えない文字です: {ch!r}\")"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "cli",
+   "to": "report",
+   "symbol": "render_result",
+   "why": "表示する文字列の組み立てを report に任せている。",
+   "use": {
+    "path": "cli.py",
+    "line": 11,
+    "text": "print(render_result(argv[1]))"
+   },
+   "def": {
+    "path": "report.py",
+    "line": 6,
+    "text": "def render_result(expression):"
+   }
+  },
+  {
+   "from": "report",
+   "to": "evaluator",
+   "symbol": "evaluate",
+   "why": "整形の前に、式の値を計算器に求めさせる。",
+   "use": {
+    "path": "report.py",
+    "line": 7,
+    "text": "value = evaluate(expression)"
+   },
+   "def": {
+    "path": "evaluator.py",
+    "line": 6,
+    "text": "def evaluate(expression):"
+   }
+  },
+  {
+   "from": "evaluator",
+   "to": "tokenizer",
+   "symbol": "tokenize",
+   "why": "計算の前に、文字列を字句の並びに直す。",
+   "use": {
+    "path": "evaluator.py",
+    "line": 7,
+    "text": "tokens = tokenize(expression)"
+   },
+   "def": {
+    "path": "tokenizer.py",
+    "line": 6,
+    "text": "def tokenize(expression):"
+   }
+  }
+ ],
+ "flows": [
+  {
+   "id": "main",
+   "title": "「1+2*3」を計算して表示するまで",
+   "steps": [
+    {
+     "node": "cli",
+     "what": "引数の式「1+2*3」を受け取り、render_result に渡す。",
+     "evidence": [
+      {
+       "path": "cli.py",
+       "line": 11,
+       "text": "print(render_result(argv[1]))"
+      }
+     ]
+    },
+    {
+     "node": "report",
+     "what": "まず evaluate で値を求め、その後「式 = 値」の文字列にする。",
+     "evidence": [
+      {
+       "path": "report.py",
+       "line": 7,
+       "text": "value = evaluate(expression)"
+      },
+      {
+       "path": "report.py",
+       "line": 8,
+       "text": "return f\"{expression} = {value}\""
+      }
+     ]
+    },
+    {
+     "node": "evaluator",
+     "what": "tokenize で字句にしてから、_sum → _product の順に読む。_product が先に掛け算をまとめる。",
+     "evidence": [
+      {
+       "path": "evaluator.py",
+       "line": 7,
+       "text": "tokens = tokenize(expression)"
+      },
+      {
+       "path": "evaluator.py",
+       "line": 8,
+       "text": "value, rest = _sum(tokens)"
+      }
+     ]
+    },
+    {
+     "node": "tokenizer",
+     "what": "1文字ずつ見て、続く数字は1つの数にまとめ、記号はそのまま並べる。",
+     "evidence": [
+      {
+       "path": "tokenizer.py",
+       "line": 11,
+       "text": "number += ch"
+      },
+      {
+       "path": "tokenizer.py",
+       "line": 17,
+       "text": "tokens.append(ch)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "predictions": [
+  {
+   "question": "入力が「1+2*3」なら、何と表示される？",
+   "answer": "「1+2*3 = 7」。_sum は先に _product を呼ぶので、掛け算が先にまとまる。",
+   "check": {
+    "cmd": [
+     "python",
+     "cli.py",
+     "1+2*3"
+    ],
+    "expect": "1+2*3 = 7"
+   },
+   "evidence": [
+    {
+     "path": "evaluator.py",
+     "line": 15,
+     "text": "value, tokens = _product(tokens)"
+    }
+   ]
+  },
+  {
+   "question": "入力が「8/2」なら、何と表示される？",
+   "answer": "「8/2 = 4.0」。割り算に / を使っているので、結果は小数になる。",
+   "check": {
+    "cmd": [
+     "python",
+     "cli.py",
+     "8/2"
+    ],
+    "expect": "8/2 = 4.0"
+   },
+   "evidence": [
+    {
+     "path": "evaluator.py",
+     "line": 28,
+     "text": "value = value * right if op == \"*\" else value / right"
+    }
+   ]
+  }
+ ],
+ "unknowns": [
+  "0 で割ったときの表示は確かめていない（ZeroDivisionError がそのまま出ると思われるが未確認）。",
+  "先頭がマイナスの式（例：-3+1）の扱いは読んでいない。"
+ ]
+}

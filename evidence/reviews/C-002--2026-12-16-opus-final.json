@@ -1,0 +1,16 @@
+{
+ "claim": "C-002",
+ "claim_sha256": "087f0a96ecb460f6075bdef2396cd3f742959281f424affdc4fbe418b9180d05",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://www.anthropic.com/research/reasoning-models-dont-say-think : アンカー 'Claude 3.7 Sonnet mentioned the hint' : 'Testing for faithfulness' 節に逐語であり（'... 25% of the time'）",
+  "同 : 'DeepSeek R1 mentioned it 39% of the time' : 論拠の39%と一致",
+  "同 : アンカー 'somewhat contrived scenarios' : 'Conclusions' 節に 'These were somewhat contrived scenarios' があり、新しい locator 'Testing for faithfulness, Conclusions' と一致",
+  "同 : 'We evaluated on multiple-choice quizzes' : 限界の『選択式』と一致",
+  "同 : 'faithfulness was on average lower when the question being asked was more difficult' : 限界と一致",
+  "同 : 'for harder tasks, a model may not be able to avoid mentioning its true reasoning' : 限界で推測として扱っており一致"
+ ],
+ "note": "全文を読み直した。本文は前の版と同じで、locator に Conclusions が加わり、前回指摘した場所のずれは解消。数字・条件・限界とも原文どおり。規則: kit/AGENTS.template.md:31『AIの説明や自信を証拠にしない』[C-002][C-008] は支持（説明の部分をC-002が支える）。"
+}

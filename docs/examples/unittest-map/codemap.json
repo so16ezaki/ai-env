@@ -1,0 +1,794 @@
+{
+ "schema": 1,
+ "project": "unittest (CPython 3.14 標準ライブラリ)",
+ "question": "`python -m unittest` を実行してから結果が表示されるまで、何が起きるのか",
+ "generated": {
+  "by": "Claude Code / claude-sonnet-5-5",
+  "at": "2026-12-16T12:00:00Z"
+ },
+ "files": {
+  "__init__.py": "2698f2daf7a02609a6825b89cd459ebaa283dec2403c7b846315a0701bc74a0d",
+  "__main__.py": "ff6b9a100d32001715b40d61bc4d613623b139edb1fdc3566427b83c331caae3",
+  "main.py": "12de7da0fea92dbff8713ebe9904ada6dbd1e0a334d58861c6287ccfc0a261d2",
+  "loader.py": "b715a61e71ad8d23537fde5471067e5c1ca44b266052fdf417c4e1fe3a8d102c",
+  "suite.py": "ed2da92bc9f97c53403ee2d3d12cc53b16a96e85d596ebc887b5a93458f3f6bc",
+  "case.py": "a79b422eec43c90352e25a54bce8cee106811974c8dea9405199e4caa689ffe9",
+  "runner.py": "51780085229bd3547a2751e8d75ab1d8f391dd2c9c3ca1d011b54529348faeb4",
+  "result.py": "813415b331a53acc1bd88ffebadfcb46886dba1ff2bbda2908533e24548db50c"
+ },
+ "excluded": [
+  {
+   "pattern": "mock.py",
+   "why": "unittest.mock はテストの道具で、`-m unittest` の実行の流れには出てこない"
+  },
+  {
+   "pattern": "async_case.py",
+   "why": "async テスト用の TestCase。代表的な同期テストの流れの外"
+  },
+  {
+   "pattern": "signals.py",
+   "why": "-c/--catch (Ctrl-C 処理) を付けたときだけ使われる"
+  },
+  {
+   "pattern": "util.py",
+   "why": "表示用の補助関数 (名前整形・差分) で流れの本筋ではない"
+  },
+  {
+   "pattern": "_log.py",
+   "why": "assertLogs 用。流れの外"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "entry",
+   "name": "起動口 (__main__)",
+   "role": "`python -m unittest` で最初に実行される数行。表示用にコマンド名を整え、TestProgram を呼ぶ。どのテストを動かすかは決めない。",
+   "files": [
+    "__main__.py",
+    "__init__.py"
+   ],
+   "evidence": [
+    {
+     "path": "__main__.py",
+     "line": 18,
+     "text": "main(module=None)"
+    },
+    {
+     "path": "__init__.py",
+     "line": 62,
+     "text": "from .main import TestProgram, main  # noqa: F401"
+    }
+   ]
+  },
+  {
+   "id": "program",
+   "name": "司令塔 (TestProgram)",
+   "role": "コマンドライン引数を読み、どのテストを探すか決め、実行係に渡し、最後に終了コードを決める。",
+   "files": [
+    "main.py"
+   ],
+   "evidence": [
+    {
+     "path": "main.py",
+     "line": 56,
+     "text": "class TestProgram(object):"
+    },
+    {
+     "path": "main.py",
+     "line": 270,
+     "text": "self.result = testRunner.run(self.test)"
+    }
+   ]
+  },
+  {
+   "id": "loader",
+   "name": "テスト探し (TestLoader)",
+   "role": "フォルダやモジュールからテストを見つけて取り込み、テスト1件ずつの束にする。",
+   "files": [
+    "loader.py"
+   ],
+   "evidence": [
+    {
+     "path": "loader.py",
+     "line": 63,
+     "text": "class TestLoader(object):"
+    },
+    {
+     "path": "loader.py",
+     "line": 229,
+     "text": "def discover(self, start_dir, pattern='test*.py', top_level_dir=None):"
+    }
+   ]
+  },
+  {
+   "id": "suite",
+   "name": "束 (TestSuite)",
+   "role": "テストをまとめて順に動かす入れ物。クラス単位・モジュール単位の準備と後片付けも受け持つ。",
+   "files": [
+    "suite.py"
+   ],
+   "evidence": [
+    {
+     "path": "suite.py",
+     "line": 92,
+     "text": "class TestSuite(BaseTestSuite):"
+    },
+    {
+     "path": "suite.py",
+     "line": 102,
+     "text": "def run(self, result, debug=False):"
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "name": "テスト1件 (TestCase)",
+   "role": "テスト1件を、準備→本体→後片付けの順に実行し、結果の種類（成功・失敗・エラー・スキップ）を報告する。",
+   "files": [
+    "case.py"
+   ],
+   "evidence": [
+    {
+     "path": "case.py",
+     "line": 371,
+     "text": "class TestCase(object):"
+    },
+    {
+     "path": "case.py",
+     "line": 634,
+     "text": "def run(self, result=None):"
+    }
+   ]
+  },
+  {
+   "id": "runner",
+   "name": "実行と表示 (TextTestRunner)",
+   "role": "結果の記録係を作り、束を動かし、画面（既定では標準エラー）に点や要約を書き出す。",
+   "files": [
+    "runner.py"
+   ],
+   "evidence": [
+    {
+     "path": "runner.py",
+     "line": 181,
+     "text": "class TextTestRunner(object):"
+    },
+    {
+     "path": "runner.py",
+     "line": 241,
+     "text": "def run(self, test):"
+    },
+    {
+     "path": "runner.py",
+     "line": 32,
+     "text": "class TextTestResult(result.TestResult):"
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "name": "結果の記録 (TestResult)",
+   "role": "実行したテストの数と、失敗・エラー・スキップなどの一覧を持つ土台。成功の件数は別に数えない。点や要約の表示は受け持たない。",
+   "files": [
+    "result.py"
+   ],
+   "evidence": [
+    {
+     "path": "result.py",
+     "line": 24,
+     "text": "class TestResult(object):"
+    },
+    {
+     "path": "result.py",
+     "line": 59,
+     "text": "def startTest(self, test):"
+    },
+    {
+     "path": "result.py",
+     "line": 172,
+     "text": "def wasSuccessful(self):"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "entry",
+   "to": "program",
+   "symbol": "main",
+   "why": "起動口が司令塔のクラス (main は TestProgram の別名) を呼ぶため",
+   "use": {
+    "path": "__main__.py",
+    "line": 18,
+    "text": "main(module=None)"
+   },
+   "def": {
+    "path": "main.py",
+    "line": 280,
+    "text": "main = TestProgram"
+   }
+  },
+  {
+   "from": "program",
+   "to": "loader",
+   "symbol": "discover",
+   "why": "引数が無いとき、カレントフォルダからテストを探してもらうため",
+   "use": {
+    "path": "main.py",
+    "line": 149,
+    "text": "self.test = loader.discover(self.start, self.pattern, self.top)"
+   },
+   "def": {
+    "path": "loader.py",
+    "line": 229,
+    "text": "def discover(self, start_dir, pattern='test*.py', top_level_dir=None):"
+   }
+  },
+  {
+   "from": "program",
+   "to": "runner",
+   "symbol": "TextTestRunner",
+   "why": "テストを実際に動かして表示する担当を決めるため",
+   "use": {
+    "path": "main.py",
+    "line": 248,
+    "text": "self.testRunner = runner.TextTestRunner"
+   },
+   "def": {
+    "path": "runner.py",
+    "line": 181,
+    "text": "class TextTestRunner(object):"
+   }
+  },
+  {
+   "from": "program",
+   "to": "result",
+   "symbol": "wasSuccessful",
+   "why": "失敗・エラー・予期しない成功があれば、終了コードを 1 にするため",
+   "use": {
+    "path": "main.py",
+    "line": 272,
+    "text": "if not self.result.wasSuccessful():"
+   },
+   "def": {
+    "path": "result.py",
+    "line": 172,
+    "text": "def wasSuccessful(self):"
+   }
+  },
+  {
+   "from": "loader",
+   "to": "suite",
+   "symbol": "TestSuite",
+   "why": "見つけたテストを束ねる入れ物を作るため (suiteClass の既定値)",
+   "use": {
+    "path": "loader.py",
+    "line": 71,
+    "text": "suiteClass = suite.TestSuite"
+   },
+   "def": {
+    "path": "suite.py",
+    "line": 92,
+    "text": "class TestSuite(BaseTestSuite):"
+   }
+  },
+  {
+   "from": "loader",
+   "to": "case",
+   "symbol": "TestCase",
+   "why": "TestCase を継承したクラスだけをテストとして拾うため",
+   "use": {
+    "path": "loader.py",
+    "line": 104,
+    "text": "and issubclass(obj, case.TestCase)"
+   },
+   "def": {
+    "path": "case.py",
+    "line": 371,
+    "text": "class TestCase(object):"
+   }
+  },
+  {
+   "from": "runner",
+   "to": "suite",
+   "symbol": "test(result) → __call__",
+   "why": "束を関数のように呼び (suite の __call__ が run に回る)、記録係を渡すため",
+   "use": {
+    "path": "runner.py",
+    "line": 257,
+    "text": "test(result)"
+   },
+   "def": {
+    "path": "suite.py",
+    "line": 102,
+    "text": "def run(self, result, debug=False):"
+   },
+   "dynamic": true
+  },
+  {
+   "from": "suite",
+   "to": "case",
+   "symbol": "test(result) → __call__",
+   "why": "束の中のテスト1件を、記録係を渡して呼ぶため (case の __call__ が run に回る)",
+   "use": {
+    "path": "suite.py",
+    "line": 122,
+    "text": "test(result)"
+   },
+   "def": {
+    "path": "case.py",
+    "line": 634,
+    "text": "def run(self, result=None):"
+   },
+   "dynamic": true
+  },
+  {
+   "from": "case",
+   "to": "result",
+   "symbol": "startTest",
+   "why": "テスト開始を記録係に知らせ、実行数を数えるため",
+   "use": {
+    "path": "case.py",
+    "line": 644,
+    "text": "result.startTest(self)"
+   },
+   "def": {
+    "path": "result.py",
+    "line": 59,
+    "text": "def startTest(self, test):"
+   }
+  },
+  {
+   "from": "case",
+   "to": "runner",
+   "symbol": "addSuccess",
+   "why": "成功を記録係に報告するため。記録係の実体は TextTestResult なので、画面に点が出る",
+   "use": {
+    "path": "case.py",
+    "line": 683,
+    "text": "result.addSuccess(self)"
+   },
+   "def": {
+    "path": "runner.py",
+    "line": 96,
+    "text": "def addSuccess(self, test):"
+   }
+  },
+  {
+   "from": "runner",
+   "to": "result",
+   "symbol": "TestResult",
+   "why": "表示係 TextTestResult が数える部分を TestResult から引き継ぐため",
+   "use": {
+    "path": "runner.py",
+    "line": 32,
+    "text": "class TextTestResult(result.TestResult):"
+   },
+   "def": {
+    "path": "result.py",
+    "line": 24,
+    "text": "class TestResult(object):"
+   }
+  }
+ ],
+ "flows": [
+  {
+   "id": "main",
+   "title": "`python -m unittest` を実行してから結果が出るまで",
+   "steps": [
+    {
+     "node": "entry",
+     "what": "python が unittest パッケージを import して (__init__.py)、__main__.py を実行する。main(module=None) を呼ぶ。",
+     "evidence": [
+      {
+       "path": "__init__.py",
+       "line": 62,
+       "text": "from .main import TestProgram, main  # noqa: F401"
+      },
+      {
+       "path": "__main__.py",
+       "line": 18,
+       "text": "main(module=None)"
+      }
+     ]
+    },
+    {
+     "node": "program",
+     "what": "TestProgram が引数を解析する。テスト名の指定が無ければ「探索モード」に切り替わり、既定の開始フォルダ '.'、パターン 'test*.py' を使う。",
+     "evidence": [
+      {
+       "path": "main.py",
+       "line": 103,
+       "text": "self.parseArgs(argv)"
+      },
+      {
+       "path": "main.py",
+       "line": 122,
+       "text": "if not self.tests:"
+      },
+      {
+       "path": "main.py",
+       "line": 125,
+       "text": "self._do_discovery([])"
+      },
+      {
+       "path": "main.py",
+       "line": 233,
+       "text": "self.pattern = 'test*.py'"
+      }
+     ]
+    },
+    {
+     "node": "loader",
+     "what": "フォルダを名前順にたどり、test*.py に合う .py を import し、その中の TestCase 子クラスからテストメソッド名ごとに TestCase インスタンスを作って、束 (TestSuite) にする。",
+     "evidence": [
+      {
+       "path": "loader.py",
+       "line": 392,
+       "text": "paths = sorted(os.listdir(start_dir))"
+      },
+      {
+       "path": "loader.py",
+       "line": 426,
+       "text": "module = self._get_module_from_name(name)"
+      },
+      {
+       "path": "loader.py",
+       "line": 450,
+       "text": "return self.loadTestsFromModule(module, pattern=pattern), False"
+      },
+      {
+       "path": "loader.py",
+       "line": 104,
+       "text": "and issubclass(obj, case.TestCase)"
+      },
+      {
+       "path": "loader.py",
+       "line": 94,
+       "text": "loaded_suite = self.suiteClass(map(testCaseClass, testCaseNames))"
+      }
+     ]
+    },
+    {
+     "node": "program",
+     "what": "取り出した束を self.test に持ち、runTests で既定の実行係 TextTestRunner を作る。",
+     "evidence": [
+      {
+       "path": "main.py",
+       "line": 151,
+       "text": "self.test = self.testLoader.loadTestsFromModule(self.module)"
+      },
+      {
+       "path": "main.py",
+       "line": 149,
+       "text": "self.test = loader.discover(self.start, self.pattern, self.top)"
+      },
+      {
+       "path": "main.py",
+       "line": 248,
+       "text": "self.testRunner = runner.TextTestRunner"
+      },
+      {
+       "path": "main.py",
+       "line": 252,
+       "text": "testRunner = self.testRunner(verbosity=self.verbosity,"
+      }
+     ]
+    },
+    {
+     "node": "runner",
+     "what": "結果の記録係 TextTestResult を作り、束を呼び出す。出力先の既定は標準エラー。",
+     "evidence": [
+      {
+       "path": "runner.py",
+       "line": 198,
+       "text": "stream = sys.stderr"
+      },
+      {
+       "path": "runner.py",
+       "line": 243,
+       "text": "result = self._makeResult()"
+      },
+      {
+       "path": "runner.py",
+       "line": 257,
+       "text": "test(result)"
+      }
+     ]
+    },
+    {
+     "node": "suite",
+     "what": "束の中のテストを順に取り出す。テストのクラスが前と変わったときだけ、前のクラスの後片付け→（モジュールも変われば、前のモジュールの後片付けと新しいモジュールの準備）→新しいクラスの準備を挟む。同じクラスが続く間は挟まない。その後、各テストを呼ぶ。",
+     "evidence": [
+      {
+       "path": "suite.py",
+       "line": 112,
+       "text": "self._tearDownPreviousClass(test, result)"
+      },
+      {
+       "path": "suite.py",
+       "line": 113,
+       "text": "self._handleModuleFixture(test, result)"
+      },
+      {
+       "path": "suite.py",
+       "line": 114,
+       "text": "self._handleClassSetUp(test, result)"
+      },
+      {
+       "path": "suite.py",
+       "line": 122,
+       "text": "test(result)"
+      }
+     ]
+    },
+    {
+     "node": "case",
+     "what": "テスト1件の run が、開始通知→setUp→テストメソッド→tearDown→後片付け→成功なら addSuccess の順に進む。途中の例外は失敗やエラーとして記録される。",
+     "evidence": [
+      {
+       "path": "case.py",
+       "line": 644,
+       "text": "result.startTest(self)"
+      },
+      {
+       "path": "case.py",
+       "line": 665,
+       "text": "self._callSetUp()"
+      },
+      {
+       "path": "case.py",
+       "line": 669,
+       "text": "self._callTestMethod(testMethod)"
+      },
+      {
+       "path": "case.py",
+       "line": 672,
+       "text": "self._callTearDown()"
+      },
+      {
+       "path": "case.py",
+       "line": 673,
+       "text": "self.doCleanups()"
+      },
+      {
+       "path": "case.py",
+       "line": 683,
+       "text": "result.addSuccess(self)"
+      }
+     ]
+    },
+    {
+     "node": "runner",
+     "what": "TextTestResult の addSuccess が、成功のたびに '.' を (-v なら 'ok' を) 書く。失敗の F は addFailure、エラーの E は addError という別のメソッドが書く。-q では書かない。",
+     "evidence": [
+      {
+       "path": "runner.py",
+       "line": 96,
+       "text": "def addSuccess(self, test):"
+      },
+      {
+       "path": "runner.py",
+       "line": 102,
+       "text": "self.stream.write(f\"{t.passed}.{t.reset}\")"
+      },
+      {
+       "path": "runner.py",
+       "line": 111,
+       "text": "self.stream.write(f\"{t.fail}E{t.reset}\")"
+      },
+      {
+       "path": "runner.py",
+       "line": 120,
+       "text": "self.stream.write(f\"{t.fail}F{t.reset}\")"
+      }
+     ]
+    },
+    {
+     "node": "runner",
+     "what": "全部終わると、失敗の詳細を出し (printErrors)、区切り線、'Ran N tests in X s'、最後に OK か FAILED を書く。",
+     "evidence": [
+      {
+       "path": "runner.py",
+       "line": 264,
+       "text": "result.printErrors()"
+      },
+      {
+       "path": "runner.py",
+       "line": 272,
+       "text": "self.stream.writeln(\"Ran %d test%s in %.3fs\" %"
+      },
+      {
+       "path": "runner.py",
+       "line": 290,
+       "text": "self.stream.write(f\"{t.fail_info}FAILED{t.reset}\")"
+      },
+      {
+       "path": "runner.py",
+       "line": 299,
+       "text": "self.stream.write(f\"{t.passed}OK{t.reset}\")"
+      }
+     ]
+    },
+    {
+     "node": "program",
+     "what": "全部成功なら終了コード 0、失敗・エラー・予期しない成功があれば 1、1件も走らずスキップもなければ 5 で sys.exit する。",
+     "evidence": [
+      {
+       "path": "main.py",
+       "line": 270,
+       "text": "self.result = testRunner.run(self.test)"
+      },
+      {
+       "path": "main.py",
+       "line": 272,
+       "text": "if not self.result.wasSuccessful():"
+      },
+      {
+       "path": "main.py",
+       "line": 273,
+       "text": "sys.exit(1)"
+      },
+      {
+       "path": "main.py",
+       "line": 274,
+       "text": "elif self.result.testsRun == 0 and len(self.result.skipped) == 0:"
+      },
+      {
+       "path": "main.py",
+       "line": 275,
+       "text": "sys.exit(_NO_TESTS_EXITCODE)"
+      },
+      {
+       "path": "main.py",
+       "line": 277,
+       "text": "sys.exit(0)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "predictions": [
+  {
+   "question": "テストが1件も無い束を TextTestRunner で動かすと、何と表示される？",
+   "answer": "OK ではなく NO TESTS RAN と表示される（スキップが1件でもあれば別）。",
+   "check": {
+    "cmd": [
+     "python",
+     "-I",
+     "-B",
+     "-c",
+     "import sys,unittest; unittest.TextTestRunner(stream=sys.stdout).run(unittest.TestSuite())"
+    ],
+    "expect": "NO TESTS RAN"
+   },
+   "evidence": [
+    {
+     "path": "runner.py",
+     "line": 296,
+     "text": "elif run == 0 and not skipped:"
+    },
+    {
+     "path": "runner.py",
+     "line": 297,
+     "text": "self.stream.write(f\"{t.warn}NO TESTS RAN{t.reset}\")"
+    }
+   ]
+  },
+  {
+   "question": "成功1件・失敗1件のテストを動かしたら、最後の行は何になる？",
+   "answer": "FAILED (failures=1)。失敗が1件でもあれば OK にならない。",
+   "check": {
+    "cmd": [
+     "python",
+     "-I",
+     "-B",
+     "-c",
+     "import sys,unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): self.fail('x')\nunittest.TextTestRunner(stream=sys.stdout).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))"
+    ],
+    "expect": "FAILED (failures=1)"
+   },
+   "evidence": [
+    {
+     "path": "runner.py",
+     "line": 290,
+     "text": "self.stream.write(f\"{t.fail_info}FAILED{t.reset}\")"
+    },
+    {
+     "path": "runner.py",
+     "line": 293,
+     "text": "infos.append(f\"{t.fail_info}failures={failed}{t.reset}\")"
+    }
+   ]
+  },
+  {
+   "question": "何も指定しない TextTestRunner の出力は標準出力・標準エラーのどちらに出る？",
+   "answer": "標準エラー。stream が None のとき sys.stderr を使う。",
+   "check": {
+    "cmd": [
+     "python",
+     "-I",
+     "-B",
+     "-c",
+     "import sys,io,unittest; b=io.StringIO(); sys.stderr=b; unittest.TextTestRunner().run(unittest.TestSuite()); print('captured:', 'NO TESTS RAN' in b.getvalue())"
+    ],
+    "expect": "captured: True"
+   },
+   "evidence": [
+    {
+     "path": "runner.py",
+     "line": 197,
+     "text": "if stream is None:"
+    },
+    {
+     "path": "runner.py",
+     "line": 198,
+     "text": "stream = sys.stderr"
+    }
+   ]
+  },
+  {
+   "question": "テストが1件も見つからないとき、プロセスの終了コードは？",
+   "answer": "5。成功の 0 とも失敗の 1 とも区別される。",
+   "check": {
+    "cmd": [
+     "python",
+     "-I",
+     "-B",
+     "-c",
+     "import sys,types,unittest\nm=types.ModuleType('m')\ntry:\n    unittest.main(module=m, argv=['p'], testRunner=unittest.TextTestRunner(stream=sys.stdout))\nexcept SystemExit as e:\n    print('exit', e.code)"
+    ],
+    "expect": "exit 5"
+   },
+   "evidence": [
+    {
+     "path": "main.py",
+     "line": 11,
+     "text": "_NO_TESTS_EXITCODE = 5"
+    },
+    {
+     "path": "main.py",
+     "line": 274,
+     "text": "elif self.result.testsRun == 0 and len(self.result.skipped) == 0:"
+    },
+    {
+     "path": "main.py",
+     "line": 275,
+     "text": "sys.exit(_NO_TESTS_EXITCODE)"
+    }
+   ]
+  },
+  {
+   "question": "`python -m unittest` に何も指定しないと、どのフォルダのどんな名前のファイルが対象になる？",
+   "answer": "カレントフォルダ以下の test*.py。ファイル名が test で始まらないものは対象外。大文字と小文字を区別するかは OS による（Windows では区別しない）。",
+   "evidence": [
+    {
+     "path": "main.py",
+     "line": 232,
+     "text": "self.start = '.'"
+    },
+    {
+     "path": "main.py",
+     "line": 233,
+     "text": "self.pattern = 'test*.py'"
+    },
+    {
+     "path": "main.py",
+     "line": 125,
+     "text": "self._do_discovery([])"
+    }
+   ]
+  }
+ ],
+ "unknowns": [
+  "失敗・エラー時の経路 (case.py の _Outcome.testPartExecutor から addFailure/addError、tracebackの整形) は表示側の出力しか読んでおらず、詳細は追っていない。",
+  "setUpClass/setUpModule の失敗時の挙動 (suite.py の _handleClassSetUp など) は呼び出し位置のみ確認し、中身は読んでいない。",
+  "束・テストの呼び出し (runner.py:257, suite.py:122) は test(result) という __call__ 経由の動的な呼び出しで、行の上では run という名前が出ない。",
+  "main.py の `if __name__ == '__main__'` (132行) は、このモジュール名が unittest.main になるため `-m unittest` では真にならないと読んだが、実行では確かめていない。",
+  "-k, -f, -b, -c, --durations, load_tests, 名前指定 (python -m unittest mod.Class) の分岐は主要な流れから外し、詳しく読んでいない。",
+  "出力の色 (theme) の仕組み (get_theme, _theme) は読んでいない。",
+  "Windows での実行結果だけを想定している。他 OS での差は確認していない。",
+  "説明文は独立したAIが照合した。初回は混ぜた誤り6件中5件の発見にとどまり、指摘を直して再レビューした。経緯は docs/TRIAL.md。人による確認は未実施。"
+ ]
+}

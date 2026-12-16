@@ -1,0 +1,627 @@
+{
+ "schema": 1,
+ "request": "QX100A の ADC で PA0 を連続変換し、結果を DMA で受け取れるようにしたい",
+ "target": {
+  "device": "QX100A",
+  "revision": "B",
+  "board": null
+ },
+ "generated": {
+  "by": "agent:test-fixture",
+  "at": "2026-12-16T00:00:00Z"
+ },
+ "documents": [
+  {
+   "id": "rm",
+   "title": "QX100 シリーズ リファレンスマニュアル",
+   "version": "Rev.2.10",
+   "path": "manual/qx100_rm.txt",
+   "sha256": "1e502467a776557f4610e9d8832d83c32be846dbbf3285925fdf4ba54c9c9762"
+  },
+  {
+   "id": "errata",
+   "title": "QX100 シリーズ エラッタ",
+   "version": "1.3",
+   "path": "manual/qx100_errata.txt",
+   "sha256": "d0328a7bab8994a01a9c7b12021f257b49919bb2a76441da6107e50fa1d7fb56"
+  }
+ ],
+ "files": {
+  "src/adc.c": "40e24f57e57e3a88b9fe865ecf4705490fba22b7fa08110546fb6909c2b5404c",
+  "src/adc.h": "2085d83acba70f812fab3c58360d9f3b2cf76752d42bd0fb1f1c38d502e9f00f",
+  "src/regs.h": "b8bf77a2782e96796603dfd7b9b62887143cb22caf246ca29bfdcef49f352522"
+ },
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "PA0 を連続変換で取得する",
+   "origin": "user"
+  },
+  {
+   "id": "R2",
+   "text": "変換結果を DMA でメモリへ転送する",
+   "origin": "inferred"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "text": "ADC へのクロックは PCC_ENR の ADCEN を 1 にして供給する",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 1,
+     "text": "ADCEN ビットを 1 にすると供給される"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F2",
+   "text": "ADC クロックは 1 MHz から 48 MHz の範囲で使う",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 1,
+     "text": "最大 48 MHz、最小 1 MHz の範囲で使う"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F3",
+   "text": "ADC のリセットは PCC_RSTR の ADCRST を 1 にしてから 0 に戻す",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 2,
+     "text": "ADCRST ビットを 1 にしてから 0 に戻す"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F4",
+   "text": "PA0 は PORTA_MODE の MODE0 を 0b11 にしてアナログモードにする",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 2,
+     "text": "MODE0 を 0b11 にしてアナログモードにする"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F5",
+   "text": "CONT と ADC_CFG は ADON が 0 のときだけ書き換えられる",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 2,
+     "text": "ADON が 0 のときだけ書き換えられる"
+    },
+    {
+     "doc": "rm",
+     "page": 2,
+     "text": "ADON が 1 のときの書き込みは無視される"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F6",
+   "text": "キャリブレーションは ADON を 1 にする前に行う",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 3,
+     "text": "ADON を 1 にする前に CAL ビットで実行する"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F7",
+   "text": "ADON を 1 にしてから最初の変換まで 10 us 以上待つ",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 3,
+     "text": "少なくとも 10 us 待つ"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F8",
+   "text": "SMP=101 のサンプリング時間は 55.5 サイクル",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 3,
+     "text": "101 55.5 サイクル"
+    }
+   ],
+   "kind": "table",
+   "image_checked": false
+  },
+  {
+   "id": "F9",
+   "text": "連続変換は CONT を 1 にすると変換のたびに次が自動で始まる",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 3,
+     "text": "変換が終わるたびに次の変換が自動で始まる"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F10",
+   "text": "DMA 転送には ADC_CFG の DMAEN と DMACIRC を 1 にする。DMA なしの連続変換はオーバーランする",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 4,
+     "text": "DMAEN ビットと DMACIRC ビットを 1 にする"
+    },
+    {
+     "doc": "rm",
+     "page": 4,
+     "text": "次の結果で上書きされる（オーバーラン）"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F11",
+   "text": "QX100 シリーズはデータキャッシュを持たない",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 4,
+     "text": "シリーズはデータキャッシュを持たない"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F12",
+   "text": "STOP モードでは ADC が止まり変換は中断される",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 4,
+     "text": "ADC のクロックが止まり、変換は中断される"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F13",
+   "text": "VREF+ は 2.4 V 以上 3.6 V 以下",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 5,
+     "text": "VREF+ は 2.4 V 以上 3.6 V 以下で使う"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F14",
+   "text": "アナログウォッチドッグは使わなければ設定不要",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 5,
+     "text": "使わない場合は設定不要である"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F15",
+   "text": "ADC1 はすべての品種にある",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 5,
+     "text": "ADC1 はすべての品種にある"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F16",
+   "text": "エラッタ ES-3 はシリコン版 A だけで、版 B 以降は修正済み",
+   "cites": [
+    {
+     "doc": "errata",
+     "page": 1,
+     "text": "ADC_SMPR を書き換えると変換値が乱れる"
+    },
+    {
+     "doc": "errata",
+     "page": 1,
+     "text": "シリコン版 B 以降では修正済み"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  },
+  {
+   "id": "F17",
+   "text": "変換終了割り込みは ADC_IER の EOCIE で許可する",
+   "cites": [
+    {
+     "doc": "rm",
+     "page": 4,
+     "text": "ADC_IER の EOCIE ビットで許可する"
+    }
+   ],
+   "kind": "text",
+   "image_checked": false
+  }
+ ],
+ "settings": [
+  {
+   "id": "S1",
+   "category": "clock",
+   "item": "ADC へのクロック供給",
+   "value": "ADCEN = 1",
+   "why": "クロックがないと ADC のレジスタに書き込めない",
+   "facts": [
+    "F1"
+   ],
+   "status": "exists",
+   "code": {
+    "path": "src/adc.c",
+    "line": 6,
+    "text": "PCC_ENR |= PCC_ENR_ADCEN;"
+   },
+   "change": null
+  },
+  {
+   "id": "S2",
+   "category": "clock",
+   "item": "ADC クロック周波数",
+   "value": "48 MHz 以下",
+   "why": "ボードのクロック設定が分からないため上限を超えないか確かめられない",
+   "facts": [
+    "F2"
+   ],
+   "status": "unknown",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S3",
+   "category": "reset",
+   "item": "ADC のリセット",
+   "value": "なし",
+   "why": "起動直後のリセット状態から初期化するので ADCRST は使わない（再初期化するなら必要）",
+   "facts": [
+    "F3"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S4",
+   "category": "pin",
+   "item": "PA0 をアナログモードにする",
+   "value": "MODE0 = 0b11",
+   "why": "デジタル入力のままだと測定値が乱れる",
+   "facts": [
+    "F4"
+   ],
+   "status": "exists",
+   "code": {
+    "path": "src/adc.c",
+    "line": 7,
+    "text": "PORTA_MODE |= (3UL << 0);"
+   },
+   "change": null
+  },
+  {
+   "id": "S5",
+   "category": "register_protection",
+   "item": "CONT と ADC_CFG を ADON=0 の間に書く",
+   "value": "ADON = 0 の間に設定",
+   "why": "ADON=1 の間の書き込みは無視されるため",
+   "facts": [
+    "F5"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C1"
+  },
+  {
+   "id": "S6",
+   "category": "init_order",
+   "item": "キャリブレーションを ADON の前に行う",
+   "value": "adc_calibrate() の後に ADON",
+   "why": "資料の順序どおり",
+   "facts": [
+    "F6"
+   ],
+   "status": "exists",
+   "code": {
+    "path": "src/adc.c",
+    "line": 9,
+    "text": "adc_calibrate();"
+   },
+   "change": null
+  },
+  {
+   "id": "S7",
+   "category": "timing",
+   "item": "ADON 後の安定時間",
+   "value": "10 us",
+   "why": "安定前に変換すると値が不正確になりうる",
+   "facts": [
+    "F7"
+   ],
+   "status": "exists",
+   "code": {
+    "path": "src/adc.c",
+    "line": 11,
+    "text": "delay_us(10);"
+   },
+   "change": null
+  },
+  {
+   "id": "S8",
+   "category": "timing",
+   "item": "サンプリング時間",
+   "value": "SMP = 101（55.5 サイクル）",
+   "why": "入力インピーダンスが不明なので長めにとる",
+   "facts": [
+    "F8"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C2"
+  },
+  {
+   "id": "S9",
+   "category": "interrupt",
+   "item": "変換終了割り込み",
+   "value": "使わない",
+   "why": "結果は DMA で受け取るため EOC 割り込みは使わない",
+   "facts": [
+    "F17",
+    "F10"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S10",
+   "category": "dma",
+   "item": "DMA 要求と循環モード",
+   "value": "DMAEN = 1, DMACIRC = 1",
+   "why": "DMA なしの連続変換はオーバーランする",
+   "facts": [
+    "F10"
+   ],
+   "status": "add",
+   "code": null,
+   "change": "C1"
+  },
+  {
+   "id": "S11",
+   "category": "memory_cache",
+   "item": "DMA バッファのキャッシュ整合",
+   "value": "不要",
+   "why": "データキャッシュがない",
+   "facts": [
+    "F11"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S12",
+   "category": "power_mode",
+   "item": "STOP モードとの関係",
+   "value": "未定",
+   "why": "STOP モードを使うかどうかは依頼から分からない",
+   "facts": [
+    "F12"
+   ],
+   "status": "unknown",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S13",
+   "category": "electrical",
+   "item": "VREF+ の電圧",
+   "value": "2.4 V 以上 3.6 V 以下",
+   "why": "ボード設計の事項でコードでは設定しない",
+   "facts": [
+    "F13"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S14",
+   "category": "safety_watchdog",
+   "item": "アナログウォッチドッグ",
+   "value": "使わない",
+   "why": "依頼に範囲監視が含まれない",
+   "facts": [
+    "F14"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S15",
+   "category": "concurrency",
+   "item": "DMA バッファの読み出しと書き込みの競合",
+   "value": "未定",
+   "why": "バッファを読む側の作りが参照コードにない",
+   "facts": [
+    "F10"
+   ],
+   "status": "unknown",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S16",
+   "category": "errata",
+   "item": "ES-3（変換中の ADC_SMPR 書き換え）",
+   "value": "該当しない",
+   "why": "ES-3 は版 A だけで、対象は版 B",
+   "facts": [
+    "F16"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  },
+  {
+   "id": "S17",
+   "category": "device_variant",
+   "item": "使う ADC の品種差",
+   "value": "ADC1",
+   "why": "ADC1 はすべての品種にある",
+   "facts": [
+    "F15"
+   ],
+   "status": "not_applicable",
+   "code": null,
+   "change": null
+  }
+ ],
+ "changes": [
+  {
+   "id": "C1",
+   "file": "src/adc.c",
+   "summary": "連続変換と DMA を ADON=0 の間に設定する",
+   "diff": "--- a/src/adc.c\n+++ b/src/adc.c\n@@ -5,7 +5,8 @@\n {\n     PCC_ENR |= PCC_ENR_ADCEN;\n     PORTA_MODE |= (3UL << 0);\n-    ADC_CTRL &= ~ADC_CTRL_CONT;\n+    ADC_CTRL |= ADC_CTRL_CONT;\n+    ADC_CFG |= (ADC_CFG_DMAEN | ADC_CFG_DMACIRC);\n     adc_calibrate();\n     ADC_CTRL |= ADC_CTRL_ADON;\n     delay_us(10);\n",
+   "requirements": [
+    "R1",
+    "R2"
+   ],
+   "facts": [
+    "F5",
+    "F9",
+    "F10"
+   ]
+  },
+  {
+   "id": "C2",
+   "file": "src/adc.c",
+   "summary": "サンプリング時間を設定し、連続変換を始める関数を足す",
+   "diff": "--- a/src/adc.c\n+++ b/src/adc.c\n@@ -7,6 +7,7 @@\n     PORTA_MODE |= (3UL << 0);\n     ADC_CTRL |= ADC_CTRL_CONT;\n     ADC_CFG |= (ADC_CFG_DMAEN | ADC_CFG_DMACIRC);\n+    ADC_SMPR = 5UL; /* SMP=101: 55.5 サイクル */\n     adc_calibrate();\n     ADC_CTRL |= ADC_CTRL_ADON;\n     delay_us(10);\n@@ -19,3 +20,8 @@\n     }\n     return (uint16_t)ADC_DAT;\n }\n+\n+void adc_start_continuous(void)\n+{\n+    ADC_CTRL |= ADC_CTRL_SWSTART;\n+}\n",
+   "requirements": [
+    "R1"
+   ],
+   "facts": [
+    "F8"
+   ]
+  },
+  {
+   "id": "C3",
+   "file": "src/adc.h",
+   "summary": "adc_start_continuous の宣言を足す",
+   "diff": "--- a/src/adc.h\n+++ b/src/adc.h\n@@ -4,6 +4,7 @@\n \n void adc_init(void);\n uint16_t adc_read(void);\n+void adc_start_continuous(void);\n void adc_calibrate(void);\n void delay_us(uint32_t us);\n \n",
+   "requirements": [
+    "R1"
+   ],
+   "facts": []
+  }
+ ],
+ "verification": [
+  {
+   "id": "V1",
+   "what": "変更後のコードがコンパイルできる",
+   "how": "cc -fsyntax-only src/adc.c",
+   "pass": "エラー0件",
+   "where": "build",
+   "covers": [
+    "R1",
+    "S5",
+    "S8",
+    "S10"
+   ],
+   "result": "合格",
+   "evidence": "（試験用の架空の記録）cc -fsyntax-only src/adc.c: 出力なし、終了コード 0"
+  },
+  {
+   "id": "V2",
+   "what": "PA0 の電圧が連続で取れて DMA バッファに入る",
+   "how": "PA0 に 1.0 V を入れ、バッファを10回読む",
+   "pass": "10回とも 1.0 V 相当の値で、オーバーランが起きない",
+   "where": "hardware",
+   "covers": [
+    "R1",
+    "R2",
+    "S5",
+    "S10"
+   ],
+   "result": "未実施",
+   "evidence": null
+  }
+ ],
+ "risks": [
+  {
+   "text": "DMA チャネルの設定がこの提案に含まれていない",
+   "if_wrong": "変換結果がメモリに届かない"
+  },
+  {
+   "text": "ADC クロックが 48 MHz を超えている可能性",
+   "if_wrong": "変換値が不正確になる"
+  }
+ ],
+ "unknowns": [
+  "S2: ボードのクロック設定を読んでいないので ADC クロック周波数が分からない",
+  "S15: DMA バッファを読む側の作りが分からない",
+  "DMA コントローラ側の設定は資料の別の章にあり、まだ読んでいない"
+ ],
+ "human_gate": [
+  {
+   "question": "STOP モードを使う予定はあるか（S12）",
+   "why": "使うなら復帰後に ADC を再設定する必要がある",
+   "look_at": [
+    "F12"
+   ],
+   "ai_view": "依頼文に低電力の話がないので、使わない前提で提案した"
+  },
+  {
+   "question": "ADC クロックは 48 MHz 以下になっているか（S2）",
+   "why": "ボードのクロック設定に依存する",
+   "look_at": [
+    "F2"
+   ]
+  }
+ ]
+}

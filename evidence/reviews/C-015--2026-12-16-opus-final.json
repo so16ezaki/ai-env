@@ -1,0 +1,14 @@
+{
+ "claim": "C-015",
+ "claim_sha256": "4d4a98957f9c4eb845473f155b228a8731b380ac034706a55638930e74c77afb",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2506.11003 : 'DeepSeek-R1 achieves only a 55.6% pass@1 rate when provided with schematic information' : anchor一致。本文で最良モデルと明記（Setting 1）",
+  "https://arxiv.org/abs/2506.11003 : RAG+コンパイラ指摘で DeepSeek-R1 65.1%（回路図あり）/53.1%（なし）: 「改善したが失敗は残った」と整合",
+  "https://arxiv.org/abs/2506.11003 : 移植課題で Pi Pico MicroPython 73.8%、ESP-IDF 29.4% : 「開発環境による差が大きかった」と整合",
+  "https://arxiv.org/html/2506.11003 : 'we use Wokwi simulation platform' (Sec 3.3) : 限界節「シミュレータ上」と一致"
+ ],
+ "note": "主張は推論であると自ら明示しており広げすぎなし。規則行: kit/skills/doc-grounded-change/SKILL.md:40『ビルドが通ることを動作の証拠にしない（運用上の判断。資料とコンパイラの指摘を足しても失敗が残った試験がある [C-015]）』= 支持。"
+}

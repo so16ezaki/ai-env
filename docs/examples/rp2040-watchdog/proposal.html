@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="render_proposal.py">
+<title>実装提案：RP2040 ・ メインループが止まったら約500msで自動的に再起動するよう、ウォッチドッグを追</title>
+<style>
+:root{color-scheme:light dark;
+--bg:#f8f7f4;--surface:#fff;--ink:#1d2127;--muted:#5b636e;--line:#dedad2;--soft:#efede8;
+--accent:#2456c3;--accent-soft:#e7edfb;--ok:#1d6a40;--ok-soft:#e3f1e8;--ai:#77570c;--ai-soft:#f6eed8;
+--bad:#b3261e;--bad-soft:#fcebea;--code:#f4f3ef;--hit:#fff1bd;--band:#b3261e;--add:#e3f1e8;--del:#fcebea}
+@media (prefers-color-scheme:dark){:root{
+--bg:#141619;--surface:#1b1e22;--ink:#e6e8eb;--muted:#a0a8b2;--line:#30353b;--soft:#22262b;
+--accent:#86a8ff;--accent-soft:#1e2a45;--ok:#86d3a5;--ok-soft:#163021;--ai:#e2c473;--ai-soft:#33290f;
+--bad:#ff8f86;--bad-soft:#3a1714;--code:#101215;--hit:#3b3413;--band:#a3221b;--add:#163021;--del:#3a1714}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;}
+code,pre,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"BIZ UDGothic",Menlo,monospace}
+h1,h2,h3{line-height:1.4;margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.banner{padding:.7rem max(1rem,calc((100vw - 1200px)/2));display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;font-size:.95rem}
+.banner-pass,.banner-none{background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted)}
+.banner-pass strong{color:var(--ok)}
+.banner-none strong{color:var(--ai)}
+.banner-fail{background:var(--band);color:#fff}
+.banner-fail strong{font-size:1.05rem}
+.banner-fail details{flex-basis:100%}
+.banner-fail summary{cursor:pointer;text-decoration:underline}
+.banner-fail code{background:rgba(255,255,255,.16);color:#fff;padding:0 .3em;border-radius:3px}
+.banner-fail ul{margin:.4rem 0 0;padding-left:1.2rem;font-size:.9rem}
+.top,main,footer{max-width:1200px;margin:0 auto;padding:0 1rem}
+.top{padding-top:1.6rem;padding-bottom:.5rem}
+.eyebrow{margin:0;color:var(--muted);font-size:.85rem;letter-spacing:.04em}
+h1{font-size:1.45rem;font-weight:700;margin:.2rem 0 .3rem;text-wrap:pretty;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;margin-top:.8rem;font-size:.82rem;color:var(--muted)}
+.legend span:not(.tag){margin-right:.8rem}
+.toc{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.8rem;font-size:.88rem}
+.tag{display:inline-block;font-size:.72rem;line-height:1.5;font-weight:600;padding:0 .45em;border-radius:4px;white-space:nowrap;vertical-align:.08em}
+.tag-ok{color:var(--ok);background:var(--ok-soft)}
+.tag-ok::before{content:"✓ "}
+.tag-bad{color:var(--bad);background:var(--bad-soft)}
+.tag-bad::before{content:"✕ "}
+.tag-warn{color:var(--ai);background:var(--ai-soft)}
+.tag-warn::before{content:"! "}
+.tag-ai{color:var(--ai);background:var(--ai-soft)}
+.tag-muted{color:var(--muted);background:var(--soft)}
+h2{font-size:1.15rem;font-weight:700;margin-bottom:.3rem}
+h2 .num{color:var(--accent);margin-right:.35rem}
+h3{font-size:.98rem;margin:1rem 0 .3rem}
+.block{margin-top:2.4rem}
+.lead,.muted{color:var(--muted);font-size:.9rem;margin:.1rem 0 .8rem}
+.small{font-size:.8rem}
+.request{font-size:1.05rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;margin:.4rem 0 .8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.facts-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem 1.2rem;margin:.6rem 0}
+.facts-dl div{border-left:3px solid var(--line);padding-left:.7rem}
+.facts-dl dt{font-size:.78rem;color:var(--muted)}
+.facts-dl dd{margin:0;overflow-wrap:anywhere}
+.warn-txt{color:var(--ai);font-weight:600}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td{overflow-wrap:anywhere}
+table.settings td:nth-child(8){min-width:18rem}
+tr:target,article:target,figure:target{outline:3px solid var(--accent);outline-offset:-3px}
+.st{font-size:.78rem;font-weight:700;padding:.05rem .4rem;border-radius:4px;white-space:nowrap}
+.st-add{color:var(--accent);background:var(--accent-soft)}
+.st-exists{color:var(--ok);background:var(--ok-soft)}
+.st-not_applicable{color:var(--muted);background:var(--soft)}
+.st-unknown{color:var(--ai);background:var(--ai-soft)}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .7rem}
+.btn{font:inherit;font-size:.88rem;cursor:pointer;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:.25rem .75rem}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn.primary{border-color:var(--accent);color:var(--accent);font-weight:600}
+.ai{margin:.2rem 0 .4rem}
+.ai .tag{margin-right:.5rem}
+.ai .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.ai.small{font-size:.85rem}
+.ref{font-family:ui-monospace,Consolas,monospace;font-size:.85em;margin-right:.25rem}
+.ref.missing{color:var(--bad);text-decoration:line-through}
+.preds{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.gate{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem}
+.q{margin:0 0 .3rem;font-weight:600;overflow-wrap:anywhere}
+.qn{color:var(--muted);font-weight:500;font-size:.8rem;margin-right:.6rem}
+.why,.look{margin:.1rem 0;font-size:.9rem;overflow-wrap:anywhere}
+.lbl{font-size:.78rem;color:var(--muted);font-weight:600;margin-right:.3rem}
+label.lbl{display:block;margin-top:.5rem}
+textarea{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:.4rem .6rem;resize:vertical}
+.reveal{margin-top:.5rem}
+.aiview{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem}
+.export{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.mdout{flex-basis:100%;font-family:ui-monospace,Consolas,monospace;font-size:.82rem}
+details.more{margin-top:1rem}
+details summary{cursor:pointer;color:var(--accent);font-size:.9rem}
+.issues{font-size:.85rem;padding-left:1.2rem;color:var(--muted);margin:.3rem 0}
+.issues li.e{color:var(--bad)}
+.issues code,ul.plain code,.meta code,td code{background:var(--soft);padding:0 .3em;border-radius:3px;font-size:.88em;overflow-wrap:anywhere}
+.alert{border-left:4px solid var(--bad);background:var(--bad-soft);padding:.5rem .8rem;margin:.4rem 0 .8rem}
+.alert ul{margin:.2rem 0 0;padding-left:1.2rem}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{margin:.25rem 0;overflow-wrap:anywhere}
+.code{margin:.5rem 0 .6rem;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code)}
+.code figcaption{display:flex;justify-content:space-between;gap:.5rem;align-items:center;padding:.25rem .6rem;font-size:.78rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.code .loc{font-family:ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.code.bad{border-color:var(--bad)}
+.code pre{margin:0;padding:.45rem 0;overflow-x:auto;font-size:13px;line-height:1.6;tab-size:4}
+.row{display:inline-block;min-width:100%;padding:0 .8rem 0 .4rem;white-space:pre}
+.row.hit{background:var(--hit)}
+.ln{display:inline-block;width:3.2em;padding-right:.8em;text-align:right;color:var(--muted);user-select:none;opacity:.8}
+.row.hit .ln{color:var(--ink);font-weight:700;opacity:1}
+.da{background:var(--add)}.dd{background:var(--del)}.dk{color:var(--accent)}.dh{color:var(--muted);font-weight:600}
+.nocode{font-size:.8rem;color:var(--muted);margin:.3rem .6rem}
+.change{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;margin:.8rem 0}
+.change h3{margin:.2rem 0 .2rem;overflow-wrap:anywhere}
+.meta{margin:0;color:var(--muted);font-size:.85rem}
+.ev{margin:0;white-space:pre-wrap;font-size:.8rem;max-width:22rem}
+.unknowns{margin:0;padding-left:1.3rem}
+.unknowns li{margin:.3rem 0;overflow-wrap:anywhere}
+.warnbox{border-left:4px solid var(--ai);background:var(--ai-soft);padding:.5rem .8rem;margin:0}
+.factgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.7rem}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem}
+.fact h3{margin:.2rem 0}
+.cites li{font-size:.86rem}
+.docname{color:var(--muted)}
+.phrase{background:var(--hit);padding:0 .15em}
+.cmd{color:var(--muted)}
+#checks details{margin:.3rem 0}
+footer{margin-top:3rem;padding-bottom:2rem;color:var(--muted);font-size:.8rem}
+@media (max-width:860px){h1{font-size:1.25rem}table.settings td:nth-child(8){min-width:14rem}}
+@media (max-width:700px){
+table.settings thead{display:none}
+table.settings,table.settings tbody,table.settings tr,table.settings td{display:block;width:100%}
+table.settings tr{border-bottom:2px solid var(--line);padding:.3rem 0}
+table.settings tr[hidden]{display:none!important}
+table.settings td{border:0;padding:.15rem .7rem}
+table.settings td:nth-child(8){min-width:0}
+table.settings td::before{content:attr(data-label);display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.filters,.export button,.reveal{display:none}.aiview[hidden]{display:block!important}tr[hidden]{display:table-row!important}}
+</style>
+</head>
+<body>
+<div id="verify-passed" class="banner banner-pass"><strong>機械照合：誤りなし</strong><span>照合済み 45 件 ・ 警告 0 件 ・ 未照合 8 件 ・ 人の判断が必要 30 件。この照合は、記録された語句・ハッシュ・コード行・差分の適用可否を機械的に突き合わせたものです。提案の内容が正しいこと、安全であることは示しません。</span></div>
+<header class="top">
+<p class="eyebrow">資料に基づく実装提案 ・ RP2040</p>
+<h1>メインループが止まったら約500msで自動的に再起動するよう、ウォッチドッグを追加したい。SDKは使わず、今のレジスタ直接アクセスの書き方に合わせて。</h1>
+<div class="legend"><span class="tag tag-ok sample">照合済み</span><span>資料のそのページに語句がある／コードの行が一致</span>
+<span class="tag tag-ai sample">AIの説明・意味は未検証</span><span>AIが書いた説明。正しさは誰も確かめていない</span>
+<span class="tag tag-muted sample">未照合</span><span>機械では照合していない</span></div>
+<nav class="toc" aria-label="目次"><a href="#sec-1">①依頼と対象</a><a href="#sec-2">②人が判断すること</a><a href="#sec-3">③設定</a><a href="#sec-4">④差分</a><a href="#sec-5">⑤検証</a><a href="#sec-6">⑥リスク</a></nav>
+</header>
+<main>
+<section class="block" id="sec-1" aria-labelledby="h-1">
+<h2 id="h-1"><span class="num">①</span>依頼と対象</h2>
+<p class="request">メインループが止まったら約500msで自動的に再起動するよう、ウォッチドッグを追加したい。SDKは使わず、今のレジスタ直接アクセスの書き方に合わせて。</p>
+<dl class="facts-dl">
+<div><dt>型番</dt><dd>RP2040</dd></div>
+<div><dt>シリコン版</dt><dd><span class="warn-txt">未指定（エラッタと版の違いを確定できない）</span></dd></div>
+<div><dt>ボード</dt><dd><span class="warn-txt">未指定</span></dd></div>
+<div><dt>作成</dt><dd>agent:claude-sonnet-5-5 ・ 2026-12-16T13:00:00Z</dd></div>
+</dl>
+<h3>使った資料</h3>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>資料</th><th>版</th><th>SHA-256</th><th>照合</th></tr></thead>
+<tbody><tr><td><code>rp2040-datasheet</code></td><td>RP2040 Datasheet</td><td>Release 13（Build date 19/11/2026）</td><td class="mono">a4c31537d605…</td><td><span class="tag tag-ok">ハッシュ一致</span></td></tr></tbody></table></div>
+<h3>要件</h3>
+<ul class="plain"><li id="req-R1"><code>R1</code> メインループが止まったら約500 msで自動的に再起動する <span class="tag tag-muted">依頼者</span></li><li id="req-R2"><code>R2</code> SDKを使わず、regs.hのREG32形式で直接アクセスする <span class="tag tag-muted">依頼者</span></li><li id="req-R3"><code>R3</code> 正常なループが各周回でカウンタを更新する <span class="tag tag-ai">AIの推定・要確認</span></li><li id="req-R4"><code>R4</code> 再起動後も同じ監視が再び有効になる <span class="tag tag-ai">AIの推定・要確認</span></li></ul>
+</section>
+<section class="block" id="sec-2" aria-labelledby="h-2">
+<h2 id="h-2"><span class="num">②</span>人が判断すること</h2>
+<p class="lead">答えを開く前に、自分の予想・判断を書いてください。記入はこのページの中だけにあり、保存されません。残すときは「Markdownで書き出す」を使います。</p>
+<ol class="preds"><li class="gate" data-n="0">
+<p class="q"><span class="qn">問い 1</span><span class="gate-q">delay(1000000u) の1周回は、実機のビルド設定で何ミリ秒か。ループは500 msより十分短いか</span></p>
+<p class="why"><span class="lbl">なぜ人が判断するか</span> <span class="gate-why">長いと正常でも再起動し続ける。資料からは決められない</span></p>
+<p class="look"><span class="lbl">見るもの</span> <span class="gate-look"><a class="ref" href="#fact-F1">F1</a> <a class="ref" href="#fact-F3">F3</a></span></p>
+<label class="lbl" for="ans-0">あなたの予想・判断（AIの見解を開く前に書く）</label>
+<textarea id="ans-0" class="ans" rows="3"></textarea>
+<button type="button" class="btn reveal" aria-expanded="false" aria-controls="ai-0">AIの見解を開く</button><div class="aiview" id="ai-0" hidden><div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">最適化なしだと約数十msの見込みだが、根拠は資料になく推測。実測で決める</span></div></div>
+</li><li class="gate" data-n="1">
+<p class="q"><span class="qn">問い 2</span><span class="gate-q">起動コードは clk_ref=12 MHz を再起動のたびに設定し直し、TICK も再設定されるか</span></p>
+<p class="why"><span class="lbl">なぜ人が判断するか</span> <span class="gate-why">watchdogのtickが1 μsでないと500 msにならない。コメントしか根拠がない</span></p>
+<p class="look"><span class="lbl">見るもの</span> <span class="gate-look"><a class="ref" href="#fact-F4">F4</a> <a class="ref" href="#fact-F5">F5</a></span></p>
+<label class="lbl" for="ans-1">あなたの予想・判断（AIの見解を開く前に書く）</label>
+<textarea id="ans-1" class="ans" rows="3"></textarea>
+<button type="button" class="btn reveal" aria-expanded="false" aria-controls="ai-1">AIの見解を開く</button><div class="aiview" id="ai-1" hidden><div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">本提案はTICKを毎回再設定するので、clk_ref が12 MHzなら問題ない</span></div></div>
+</li><li class="gate" data-n="2">
+<p class="q"><span class="qn">問い 3</span><span class="gate-q">WDSELをSDKサンプルと同じ「ROSC・XOSC以外すべて」にしてよいか（作動時にSIO・XIP・RAMなどがリセットされる）</span></p>
+<p class="why"><span class="lbl">なぜ人が判断するか</span> <span class="gate-why">リセット範囲が狭いと復帰しない場合があり、広いと再起動が重い。誤ると復帰しない</span></p>
+<p class="look"><span class="lbl">見るもの</span> <span class="gate-look"><a class="ref" href="#fact-F7">F7</a> <a class="ref" href="#fact-F8">F8</a> <a class="ref" href="#fact-F9">F9</a></span></p>
+<label class="lbl" for="ans-2">あなたの予想・判断（AIの見解を開く前に書く）</label>
+<textarea id="ans-2" class="ans" rows="3"></textarea>
+<button type="button" class="btn reveal" aria-expanded="false" aria-controls="ai-2">AIの見解を開く</button><div class="aiview" id="ai-2" hidden><div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">プロセッサをリセット対象に含めることは必須。範囲はサンプルに合わせた</span></div></div>
+</li></ol>
+<div class="export">
+<button type="button" class="btn primary" id="export-md">Markdownで書き出す</button>
+<span class="muted small" id="export-note" aria-live="polite"></span>
+<textarea id="md-out" class="mdout" rows="8" readonly hidden aria-label="書き出した Markdown"></textarea>
+</div>
+<details class="more"><summary>照合器が挙げた、人が確かめる点（30 件）</summary><ul class="issues"><li><code>S1</code> 値の数値 12 は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S2</code> S2（clock: 起動コードが実際に設定した clk_ref の周波数）は未確定</li><li><code>S3</code> 値の数値 2, 0x0001fffc は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S4</code> S4（pin）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S5</code> S5（register_protection）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S7</code> S7（timing: LOAD値とループ周期）は未確定</li><li><code>S7</code> 値の数値 1,000,000, 0xF4240, 500, 1000, 500 は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S8</code> S8（interrupt）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S9</code> S9（dma）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S10</code> S10（memory_cache: 作動後の再起動とXIPキャッシュ（E9））は未確定</li><li><code>S11</code> S11（power_mode）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S12</code> S12（electrical）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S14</code> S14（concurrency）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S15</code> シリコン版が未指定のため、どのエラッタが当てはまるか確定できない</li><li><code>S16</code> S16（device_variant: 型番・シリコン版・基板）は未確定</li><li><code>changes</code> コードの変更は提案にとどまる。適用するかは人が差分を読んで決める</li><li><code>R3</code> R3 はAIが推定した要件: 「正常なループが各周回でカウンタを更新する」。依頼の意図に合うか確かめる</li><li><code>R4</code> R4 はAIが推定した要件: 「再起動後も同じ監視が再び有効になる」。依頼の意図に合うか確かめる</li><li><code>target.revision</code> シリコン版が未指定。エラッタと版による違いを確定できない</li><li><code>target.board</code> ボードが未指定。ピン・クロック源・電気的条件はボードで変わる</li><li><code>human_gate[0]</code> delay(1000000u) の1周回は、実機のビルド設定で何ミリ秒か。ループは500 msより十分短いか</li><li><code>human_gate[1]</code> 起動コードは clk_ref=12 MHz を再起動のたびに設定し直し、TICK も再設定されるか</li><li><code>human_gate[2]</code> WDSELをSDKサンプルと同じ「ROSC・XOSC以外すべて」にしてよいか（作動時にSIO・XIP・RAMなどがリセットされる）</li><li><code>unknowns[0]</code> S2: 起動コードが設定する clk_ref の実際の周波数が不明</li><li><code>unknowns[1]</code> S7: delay(1000000u) と1周回の実時間が不明（最適化・clk_sysに依存）</li><li><code>unknowns[2]</code> S10: 起動方式（フラッシュ起動かRAM起動か）が不明で、E9の該当を決められない</li><li><code>unknowns[3]</code> S16: シリコン版（B0/B1/B2）と基板が不明。LEDがGPIO25の基板かも不明</li><li><code>unknowns[4]</code> 起動コードが未提供のため、TICK を既に設定しているか、割り込みベクタの内容は不明</li><li><code>unknowns[5]</code> 画像で目視確認したのはp.167、169、523、524、525のみ。p.604、610（エラッタ）、p.131、p.521〜522（本文）は文字抽出だけで確認しており、画像では見ていない（pdftoppmが無くPyMuPDFで画像化した）</li><li><code>unknowns[6]</code> 起動コードがタイマー（TIMER）を使っているか不明。使っていれば、TICK の再設定が影響する（F17）。この点は初回の提案で漏れ、レビューで見つかった</li></ul></details>
+</section>
+<section class="block" id="sec-3" aria-labelledby="h-3">
+<h2 id="h-3"><span class="num">③</span>落としてはならない設定</h2>
+<p class="lead">決められた 15 種類の category すべてについて、追加・既存・当てはまらない・未確定のどれかを示しています。根拠の ID を選ぶと資料の該当ページと語句へ、コードの位置を選ぶと該当行へ移ります。</p>
+
+<div class="filters" role="group" aria-label="状態で絞り込む"><button type="button" class="btn filt" data-filter="all" aria-pressed="true">すべて（16）</button><button type="button" class="btn filt" data-filter="add" aria-pressed="false">追加する（5）</button><button type="button" class="btn filt" data-filter="exists" aria-pressed="false">既存（0）</button><button type="button" class="btn filt" data-filter="not_applicable" aria-pressed="false">当てはまらない（7）</button><button type="button" class="btn filt" data-filter="unknown" aria-pressed="false">未確定（4）</button></div>
+<div class="tablewrap"><table class="settings"><thead><tr><th>ID</th><th>状態</th><th>category</th><th>項目</th><th>値</th><th>根拠（資料）</th><th>コード・変更</th><th>理由と照合</th></tr></thead>
+<tbody><tr class="srow st-add" data-status="add" id="set-S1">
+<td data-label="ID"><code>S1</code></td>
+<td data-label="状態"><span class="st st-add">追加する</span></td>
+<td data-label="category">クロック<br><code class="small">clock</code></td>
+<td data-label="項目">watchdog tick（TICK.CYCLES / ENABLE）</td>
+<td data-label="値">CYCLES=12、ENABLE=1</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F4">F4</a> <a class="ref" href="#fact-F5">F5</a> <a class="ref" href="#fact-F17">F17</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S1">src/main.c:5</a> <span class="tag tag-ok">照合済み</span> <a class="ref" href="#chg-C1">C1</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">コードのコメントでは clk_ref=12 MHz。1 μs の tick なら 12 MHz × 1 μs = 12 サイクル。tick が動いていないとカウンタが進まない。起動コードが既にTICK を設定しているかは本プロジェクトから分からないため、冪等に再設定する。TICK はタイマーの基準時計と共用（F17）。このコードはタイマーを使っていないが、起動コードや今後の追加機能が使う場合、TICK の書き換えはタイマーの時間にも影響する</span></div><figure class="code" id="code-S1"><figcaption><span class="loc">src/main.c:5</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">2</span></span>
+<span class="row"><span class="ln">3</span>#define LED_PIN 25u</span>
+<span class="row"><span class="ln">4</span></span>
+<span class="row hit"><span class="ln">5</span>/* 起動コードで clk_ref = 12 MHz（水晶発振）、clk_sys = 125 MHz に設定済み */</span>
+<span class="row"><span class="ln">6</span></span>
+<span class="row"><span class="ln">7</span>static void gpio_init_led(void)</span>
+<span class="row"><span class="ln">8</span>{</span>
+</pre></figure></td>
+</tr><tr class="srow st-unknown" data-status="unknown" id="set-S2">
+<td data-label="ID"><code>S2</code></td>
+<td data-label="状態"><span class="st st-unknown">未確定</span></td>
+<td data-label="category">クロック<br><code class="small">clock</code></td>
+<td data-label="項目">起動コードが実際に設定した clk_ref の周波数</td>
+<td data-label="値">コメントの値のまま（実値は未確認）</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F4">F4</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S2">src/main.c:5</a> <span class="tag tag-ok">照合済み</span></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">起動コードがプロジェクトにない。コメント（12 MHz）だけが根拠で実測も資料もない。違えば500 msが比例してずれる</span></div><figure class="code" id="code-S2"><figcaption><span class="loc">src/main.c:5</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">2</span></span>
+<span class="row"><span class="ln">3</span>#define LED_PIN 25u</span>
+<span class="row"><span class="ln">4</span></span>
+<span class="row hit"><span class="ln">5</span>/* 起動コードで clk_ref = 12 MHz（水晶発振）、clk_sys = 125 MHz に設定済み */</span>
+<span class="row"><span class="ln">6</span></span>
+<span class="row"><span class="ln">7</span>static void gpio_init_led(void)</span>
+<span class="row"><span class="ln">8</span>{</span>
+</pre></figure></td>
+</tr><tr class="srow st-add" data-status="add" id="set-S3">
+<td data-label="ID"><code>S3</code></td>
+<td data-label="状態"><span class="st st-add">追加する</span></td>
+<td data-label="category">リセット<br><code class="small">reset</code></td>
+<td data-label="項目">ウォッチドッグ作動時にリセットする範囲（PSM WDSEL）</td>
+<td data-label="値">bit16:2 を1（0x0001fffc）。ROSC・XOSC は除く</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F7">F7</a> <a class="ref" href="#fact-F8">F8</a> <a class="ref" href="#fact-F9">F9</a></td>
+<td data-label="コード・変更"> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">bit16:2 = (1&lt;&lt;17)-(1&lt;&lt;2) = 0x1fffc。WDSELで選んだブロックより後の起動順のブロックも連動してリセットされる（p.167）ため、範囲は広くなる。初期値は全ビット0で、そのままでは作動しても何も再起動しない。資料のSDKサンプルに合わせ、プロセッサを含めROSC/XOSCを除いて選ぶ</span></div></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S4">
+<td data-label="ID"><code>S4</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">ピン<br><code class="small">pin</code></td>
+<td data-label="項目">LED（GPIO25）端子</td>
+<td data-label="値">変更なし</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F8">F8</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S4">src/main.c:29</a> <span class="tag tag-ok">照合済み</span></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">新たに端子を使わない。SIOがリセット対象に含まれるため、作動時にLED出力は一旦初期状態に戻り、起動後に gpio_init_led が再設定する（再設定する点はコード由来）</span></div><figure class="code" id="code-S4"><figcaption><span class="loc">src/main.c:29</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">26</span></span>
+<span class="row"><span class="ln">27</span>int main(void)</span>
+<span class="row"><span class="ln">28</span>{</span>
+<span class="row hit"><span class="ln">29</span>    gpio_init_led();</span>
+<span class="row"><span class="ln">30</span>    for (;;) {</span>
+<span class="row"><span class="ln">31</span>        control_task();</span>
+<span class="row"><span class="ln">32</span>        delay(1000000u);</span>
+</pre></figure></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S5">
+<td data-label="ID"><code>S5</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">書き込み保護<br><code class="small">register_protection</code></td>
+<td data-label="項目">書き込み保護・予約ビット</td>
+<td data-label="値">LOAD への書き込みは24ビット、CTRL は読み出し変更書き込みで予約ビットを保つ</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F3">F3</a> <a class="ref" href="#fact-F6">F6</a></td>
+<td data-label="コード・変更"> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">読んだページ（521〜525、167〜169）にロック機構の記述は見つからなかったので書き込み保護は不要と判断。ただし資料全体を調べ尽くしてはいない</span></div></td>
+</tr><tr class="srow st-add" data-status="add" id="set-S6">
+<td data-label="ID"><code>S6</code></td>
+<td data-label="状態"><span class="st st-add">追加する</span></td>
+<td data-label="category">初期化の順序<br><code class="small">init_order</code></td>
+<td data-label="項目">有効化の順序</td>
+<td data-label="値">ENABLEを落とす→WDSEL→TICK→LOAD→ENABLE</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F9">F9</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S6">src/main.c:30</a> <span class="tag tag-ok">照合済み</span> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">資料のSDKサンプルの順序に合わせる。メインループの前に実行する</span></div><figure class="code" id="code-S6"><figcaption><span class="loc">src/main.c:30</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">27</span>int main(void)</span>
+<span class="row"><span class="ln">28</span>{</span>
+<span class="row"><span class="ln">29</span>    gpio_init_led();</span>
+<span class="row hit"><span class="ln">30</span>    for (;;) {</span>
+<span class="row"><span class="ln">31</span>        control_task();</span>
+<span class="row"><span class="ln">32</span>        delay(1000000u);</span>
+<span class="row"><span class="ln">33</span>    }</span>
+</pre></figure></td>
+</tr><tr class="srow st-unknown" data-status="unknown" id="set-S7">
+<td data-label="ID"><code>S7</code></td>
+<td data-label="状態"><span class="st st-unknown">未確定</span></td>
+<td data-label="category">時間<br><code class="small">timing</code></td>
+<td data-label="項目">LOAD値とループ周期</td>
+<td data-label="値">LOAD=1,000,000（0xF4240）。500 ms×1000 tick/ms×2。ループ1周は500 msより十分短いこと</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F1">F1</a> <a class="ref" href="#fact-F3">F3</a> <a class="ref" href="#fact-F4">F4</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S7">src/main.c:32</a> <span class="tag tag-ok">照合済み</span> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">式は 500 ms × 1000 μs/ms × 2（F1の2倍）= 1,000,000 = 0xF4240、F4の名目1 μs tick による。0xffffff 以下。delay(1000000) の実時間はコンパイラ最適化と clk_sys に依存し、資料からは決まらない。長すぎると常に再起動する</span></div><figure class="code" id="code-S7"><figcaption><span class="loc">src/main.c:32</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">29</span>    gpio_init_led();</span>
+<span class="row"><span class="ln">30</span>    for (;;) {</span>
+<span class="row"><span class="ln">31</span>        control_task();</span>
+<span class="row hit"><span class="ln">32</span>        delay(1000000u);</span>
+<span class="row"><span class="ln">33</span>    }</span>
+<span class="row"><span class="ln">34</span>}</span>
+</pre></figure></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S8">
+<td data-label="ID"><code>S8</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">割り込み<br><code class="small">interrupt</code></td>
+<td data-label="項目">割り込み・NMI</td>
+<td data-label="値">変更なし</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F13">F13</a></td>
+<td data-label="コード・変更"></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">main.c に割り込み処理はない。作動時はリセットでありIRQではない。ただし起動コードのベクタ表は未確認</span></div></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S9">
+<td data-label="ID"><code>S9</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">DMA<br><code class="small">dma</code></td>
+<td data-label="項目">DMA</td>
+<td data-label="値">なし</td>
+<td data-label="根拠（資料）"><span class="muted">なし</span></td>
+<td data-label="コード・変更"></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">DMAを使わないコードで、変更でも使わない</span></div></td>
+</tr><tr class="srow st-unknown" data-status="unknown" id="set-S10">
+<td data-label="ID"><code>S10</code></td>
+<td data-label="状態"><span class="st st-unknown">未確定</span></td>
+<td data-label="category">メモリ・キャッシュ<br><code class="small">memory_cache</code></td>
+<td data-label="項目">作動後の再起動とXIPキャッシュ（E9）</td>
+<td data-label="値">通常のフラッシュ起動では影響しない見込み</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F15">F15</a></td>
+<td data-label="コード・変更"></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">E9 はRAMのみのUF2をキャッシュSRAMに直接起動する場合に限る。本プロジェクトの起動方式（フラッシュ/RAM）が不明</span></div></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S11">
+<td data-label="ID"><code>S11</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">電力モード<br><code class="small">power_mode</code></td>
+<td data-label="項目">低消費電力</td>
+<td data-label="値">変更なし</td>
+<td data-label="根拠（資料）"><span class="muted">なし</span></td>
+<td data-label="コード・変更"></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">main.c にスリープ移行はない。スリープ中のタイマー挙動は読んでいない</span></div></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S12">
+<td data-label="ID"><code>S12</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">電気的条件<br><code class="small">electrical</code></td>
+<td data-label="項目">電気的条件</td>
+<td data-label="値">変更なし</td>
+<td data-label="根拠（資料）"><span class="muted">なし</span></td>
+<td data-label="コード・変更"></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">内部機能のみで、端子・電圧を変えない</span></div></td>
+</tr><tr class="srow st-add" data-status="add" id="set-S13">
+<td data-label="ID"><code>S13</code></td>
+<td data-label="状態"><span class="st st-add">追加する</span></td>
+<td data-label="category">安全・監視<br><code class="small">safety_watchdog</code></td>
+<td data-label="項目">ウォッチドッグ本体の有効化とデバッグ時の停止</td>
+<td data-label="値">CTRL.ENABLE=1。PAUSE_DBG0/1/JTAG は初期値1のまま触らない</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F6">F6</a> <a class="ref" href="#fact-F13">F13</a></td>
+<td data-label="コード・変更"> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">デバッガ接続中は停止するので、実機試験はデバッガなしで行う必要がある。リセット後、ウォッチドッグ自身は rst_n_run でしかリセットされない（F13）ため、再起動後の始動時にも動いていた可能性があり、起動コードを書き換えず冒頭で ENABLE を落としてから再設定する</span></div></td>
+</tr><tr class="srow st-not_applicable" data-status="not_applicable" id="set-S14">
+<td data-label="ID"><code>S14</code></td>
+<td data-label="状態"><span class="st st-not_applicable">当てはまらない</span></td>
+<td data-label="category">並行動作<br><code class="small">concurrency</code></td>
+<td data-label="項目">共有資源</td>
+<td data-label="値">LOAD に書くのは main ループのみ</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F8">F8</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S14">src/main.c:31</a> <span class="tag tag-ok">照合済み</span></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">割り込みも第2コア使用も main.c にはない。PROC1 もWDSELでリセットされる</span></div><figure class="code" id="code-S14"><figcaption><span class="loc">src/main.c:31</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row"><span class="ln">28</span>{</span>
+<span class="row"><span class="ln">29</span>    gpio_init_led();</span>
+<span class="row"><span class="ln">30</span>    for (;;) {</span>
+<span class="row hit"><span class="ln">31</span>        control_task();</span>
+<span class="row"><span class="ln">32</span>        delay(1000000u);</span>
+<span class="row"><span class="ln">33</span>    }</span>
+<span class="row"><span class="ln">34</span>}</span>
+</pre></figure></td>
+</tr><tr class="srow st-add" data-status="add" id="set-S15">
+<td data-label="ID"><code>S15</code></td>
+<td data-label="状態"><span class="st st-add">追加する</span></td>
+<td data-label="category">エラッタ<br><code class="small">errata</code></td>
+<td data-label="項目">シリコン版に該当するエラッタ</td>
+<td data-label="値">E1（LOADを2倍）。E9は起動方式次第</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F1">F1</a> <a class="ref" href="#fact-F2">F2</a> <a class="ref" href="#fact-F15">F15</a> <a class="ref" href="#fact-F16">F16</a></td>
+<td data-label="コード・変更"> <a class="ref" href="#chg-C2">C2</a></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">E1 は B0〜B2 すべてに該当するため、版が不明でも適用して安全側。B2より後の版があるかは資料から分からない</span></div></td>
+</tr><tr class="srow st-unknown" data-status="unknown" id="set-S16">
+<td data-label="ID"><code>S16</code></td>
+<td data-label="状態"><span class="st st-unknown">未確定</span></td>
+<td data-label="category">品種差<br><code class="small">device_variant</code></td>
+<td data-label="項目">型番・シリコン版・基板</td>
+<td data-label="値">RP2040、版は不明、基板は不明</td>
+<td data-label="根拠（資料）"><a class="ref" href="#fact-F16">F16</a></td>
+<td data-label="コード・変更"><a class="ref" href="#code-S16">src/regs.h:1</a> <span class="tag tag-ok">照合済み</span></td>
+<td data-label="理由と照合"><div class="ai small"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">参照コードの regs.h に RP2040 とあり資料もRP2040。ただし起動コードも基板も無く、LEDがGPIO25の基板か、ブートローダーの種類は確認できない</span></div><figure class="code" id="code-S16"><figcaption><span class="loc">src/regs.h:1</span><span class="tag tag-ok">照合済み</span></figcaption><pre><span class="row hit"><span class="ln">1</span>/* RP2040 のレジスタ定義（使うものだけ） */</span>
+<span class="row"><span class="ln">2</span>#ifndef REGS_H</span>
+<span class="row"><span class="ln">3</span>#define REGS_H</span>
+<span class="row"><span class="ln">4</span>#include &lt;stdint.h&gt;</span>
+</pre></figure></td>
+</tr></tbody></table></div>
+<p class="muted small" id="filter-count" aria-live="polite"></p>
+</section>
+<section class="block" id="sec-4" aria-labelledby="h-4">
+<h2 id="h-4"><span class="num">④</span>コード差分と論拠</h2>
+<p class="lead">差分は提案です。作業コピーには当てていません。適用するかは、差分と根拠を読んだ人が決めます。</p>
+<article class="change" id="chg-C1">
+<h3><code>C1</code> PSM/WATCHDOGのレジスタ定義を既存のREG32形式で追加する</h3>
+<p class="meta">ファイル <code>src/regs.h</code> ・ 要件 <a class="ref" href="#req-R2">R2</a> ・ 根拠 <a class="ref" href="#fact-F1">F1</a> <a class="ref" href="#fact-F5">F5</a> <a class="ref" href="#fact-F8">F8</a> <a class="ref" href="#fact-F11">F11</a> <a class="ref" href="#fact-F12">F12</a></p>
+
+<figure class="code diff"><figcaption><span class="loc">src/regs.h（AIの提案・未適用）</span><span class="tag tag-ok">差分を当てられる（一時フォルダで確認）</span></figcaption>
+<pre><span class="row dh">--- a/src/regs.h</span>
+<span class="row dh">+++ b/src/regs.h</span>
+<span class="row dk">@@ -17,4 +17,18 @@</span>
+<span class="row dc"> #define SIO_GPIO_OUT_XOR REG32(SIO_BASE + 0x01c)</span>
+<span class="row dc"> #define SIO_GPIO_OE_SET  REG32(SIO_BASE + 0x024)</span>
+<span class="row dc"> </span>
+<span class="row da">+#define PSM_BASE         0x40010000u</span>
+<span class="row da">+#define PSM_WDSEL        REG32(PSM_BASE + 0x008)</span>
+<span class="row da">+#define PSM_WDSEL_RESET_ALL_BUT_OSC 0x0001fffcu /* bit16:2。ROSC(0)とXOSC(1)は除く */</span>
+<span class="row da">+</span>
+<span class="row da">+#define WATCHDOG_BASE    0x40058000u</span>
+<span class="row da">+#define WATCHDOG_CTRL    REG32(WATCHDOG_BASE + 0x000)</span>
+<span class="row da">+#define WATCHDOG_LOAD    REG32(WATCHDOG_BASE + 0x004)</span>
+<span class="row da">+#define WATCHDOG_TICK    REG32(WATCHDOG_BASE + 0x02c)</span>
+<span class="row da">+#define WATCHDOG_CTRL_ENABLE (1u &lt;&lt; 30)</span>
+<span class="row da">+#define WATCHDOG_TICK_ENABLE (1u &lt;&lt; 9)</span>
+<span class="row da">+#define WATCHDOG_TICK_CYCLES_1US 12u /* clk_ref 12 MHz で 1 us */</span>
+<span class="row da">+/* 500 ms。カウンタは1tickで2減るので 500 * 1000 * 2 */</span>
+<span class="row da">+#define WATCHDOG_LOAD_500MS (500u * 1000u * 2u)</span>
+<span class="row da">+</span>
+<span class="row dc"> #endif</span>
+<span class="row dc"> </span></pre></figure>
+</article><article class="change" id="chg-C2">
+<h3><code>C2</code> watchdog_start()を追加し、メインループの各周回でLOADに書き込んでカウンタを戻す</h3>
+<p class="meta">ファイル <code>src/main.c</code> ・ 要件 <a class="ref" href="#req-R1">R1</a> <a class="ref" href="#req-R3">R3</a> <a class="ref" href="#req-R4">R4</a> ・ 根拠 <a class="ref" href="#fact-F1">F1</a> <a class="ref" href="#fact-F3">F3</a> <a class="ref" href="#fact-F9">F9</a> <a class="ref" href="#fact-F10">F10</a></p>
+
+<figure class="code diff"><figcaption><span class="loc">src/main.c（AIの提案・未適用）</span><span class="tag tag-ok">差分を当てられる（一時フォルダで確認）</span></figcaption>
+<pre><span class="row dh">--- a/src/main.c</span>
+<span class="row dh">+++ b/src/main.c</span>
+<span class="row dk">@@ -13,6 +13,15 @@ static void gpio_init_led(void)</span>
+<span class="row dc">     SIO_GPIO_OE_SET = 1u &lt;&lt; LED_PIN;</span>
+<span class="row dc"> }</span>
+<span class="row dc"> </span>
+<span class="row da">+static void watchdog_start(void)</span>
+<span class="row da">+{</span>
+<span class="row da">+    WATCHDOG_CTRL &amp;= ~WATCHDOG_CTRL_ENABLE;</span>
+<span class="row da">+    PSM_WDSEL |= PSM_WDSEL_RESET_ALL_BUT_OSC;</span>
+<span class="row da">+    WATCHDOG_TICK = WATCHDOG_TICK_ENABLE | WATCHDOG_TICK_CYCLES_1US;</span>
+<span class="row da">+    WATCHDOG_LOAD = WATCHDOG_LOAD_500MS;</span>
+<span class="row da">+    WATCHDOG_CTRL |= WATCHDOG_CTRL_ENABLE;</span>
+<span class="row da">+}</span>
+<span class="row da">+</span>
+<span class="row dc"> static void control_task(void)</span>
+<span class="row dc"> {</span>
+<span class="row dc">     SIO_GPIO_OUT_XOR = 1u &lt;&lt; LED_PIN;</span>
+<span class="row dk">@@ -27,7 +36,9 @@ static void delay(volatile uint32_t n)</span>
+<span class="row dc"> int main(void)</span>
+<span class="row dc"> {</span>
+<span class="row dc">     gpio_init_led();</span>
+<span class="row da">+    watchdog_start();</span>
+<span class="row dc">     for (;;) {</span>
+<span class="row da">+        WATCHDOG_LOAD = WATCHDOG_LOAD_500MS;</span>
+<span class="row dc">         control_task();</span>
+<span class="row dc">         delay(1000000u);</span>
+<span class="row dc">     }</span>
+<span class="row dc"> </span></pre></figure>
+</article>
+</section>
+<section class="block" id="sec-5" aria-labelledby="h-5">
+<h2 id="h-5"><span class="num">⑤</span>検証の計画と結果</h2>
+<p class="lead">結果は提案に記録された内容です。証拠が本物か、合格条件を満たすかは照合していません。</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>何を</th><th>どうやって</th><th>合格条件</th><th>場所</th><th>対象</th><th>結果</th><th>証拠</th></tr></thead>
+<tbody><tr id="ver-V1">
+<td><code>V1</code></td><td>追加コードが目的のターゲット向けにビルドできる</td><td>arm-none-eabi-gcc 等でプロジェクトをビルド。この環境には gcc/clang/arm-none-eabi-gcc が無く実行できなかった</td>
+<td>警告・エラーなし</td><td>build</td><td><a class="ref" href="#req-R2">R2</a> <a class="ref" href="#set-S1">S1</a> <a class="ref" href="#set-S3">S3</a></td>
+<td><span class="tag tag-muted">記録: 未実施</span></td><td><pre class="ev">gcc、clang、cl、arm-none-eabi-gcc のいずれも PATH に無い。ビルドが通っても動作の証拠にはならない</pre></td></tr><tr id="ver-V2">
+<td><code>V2</code></td><td>メインループを止めると約500 msでリセットされる</td><td>デバッガを外し、ループ内で control_task の呼び出し前に while(1); を入れる試験ビルドを書き込み、起動時にGPIOを1回パルスさせて、パルス間隔をオシロスコープで測る</td>
+<td>パルス間隔が 500 ms（目安 ±10%）</td><td>hardware</td><td><a class="ref" href="#req-R1">R1</a> <a class="ref" href="#set-S1">S1</a> <a class="ref" href="#set-S2">S2</a> <a class="ref" href="#set-S3">S3</a> <a class="ref" href="#set-S6">S6</a> <a class="ref" href="#set-S7">S7</a> <a class="ref" href="#set-S13">S13</a> <a class="ref" href="#set-S15">S15</a></td>
+<td><span class="tag tag-muted">記録: 未実施</span></td><td><span class="muted">なし</span></td></tr><tr id="ver-V3">
+<td><code>V3</code></td><td>通常運転でループ周期が500 msに対して十分短く、勝手に再起動しない</td><td>LED（GPIO25）の反転周期をオシロスコープで測り、10分以上連続動作してリセット（起動パルス）が出ないことを見る</td>
+<td>LED反転周期が250 ms未満、10分間リセットなし</td><td>hardware</td><td><a class="ref" href="#req-R3">R3</a> <a class="ref" href="#set-S7">S7</a></td>
+<td><span class="tag tag-muted">記録: 未実施</span></td><td><span class="muted">なし</span></td></tr><tr id="ver-V4">
+<td><code>V4</code></td><td>再起動後に再び監視が有効になり、2回目も止まれば再度リセットされる</td><td>V2の試験ビルドで、2回目以降のリセット間隔も測る。WATCHDOG REASON の TIMER ビットを読んで、リセット原因がウォッチドッグであることも確認する</td>
+<td>連続3回以上、同じ周期で再起動する。REASON.TIMER=1</td><td>hardware</td><td><a class="ref" href="#req-R4">R4</a> <a class="ref" href="#set-S13">S13</a></td>
+<td><span class="tag tag-muted">記録: 未実施</span></td><td><span class="muted">なし</span></td></tr><tr id="ver-V5">
+<td><code>V5</code></td><td>デバッガ接続中は停止することの確認（誤った試験を避ける）</td><td>デバッガ接続でV2を行い、リセットが起きないことを確認して、V2はデバッガなしで行うべき点を確かめる</td>
+<td>デバッガ接続中はリセットされない</td><td>hardware</td><td><a class="ref" href="#set-S13">S13</a></td>
+<td><span class="tag tag-muted">記録: 未実施</span></td><td><span class="muted">なし</span></td></tr></tbody></table></div>
+</section>
+<section class="block" id="sec-6" aria-labelledby="h-6">
+<h2 id="h-6"><span class="num">⑥</span>リスクと不明点</h2>
+<h3>リスク</h3>
+<ul class="unknowns"><li><span class="rtxt">delay(1000000u) の実時間が500 msを超えると、正常でも再起動を繰り返す</span><br><span class="lbl">間違っていたら</span> LEDが点滅しないまま再起動ループになる。V3で見つかる</li><li><span class="rtxt">clk_ref が12 MHzでない場合、TICK.CYCLES=12 は1 μsにならず、タイムアウトが比例してずれる</span><br><span class="lbl">間違っていたら</span> 500 msの目標を外す。起動コードの実際の設定の確認が要る</li><li><span class="rtxt">WDSELで多くのブロックをリセットするため、再起動後は起動コードが全て再初期化する前提</span><br><span class="lbl">間違っていたら</span> 起動コードが再初期化しない設定があると、作動後に動作が不定になる</li><li><span class="rtxt">watchdog 自体は作動しても rst_n_run でないとリセットされない（F13）。再起動後、main の watchdog_start() に到達する前に再びカウンタが0になる可能性は資料から評価していない</span><br><span class="lbl">間違っていたら</span> 起動直後に連続再起動する可能性。V4で見る</li></ul>
+<h3>分かっていないこと</h3>
+<div class="warnbox"><ul class="unknowns"><li>S2: 起動コードが設定する clk_ref の実際の周波数が不明</li><li>S7: delay(1000000u) と1周回の実時間が不明（最適化・clk_sysに依存）</li><li>S10: 起動方式（フラッシュ起動かRAM起動か）が不明で、E9の該当を決められない</li><li>S16: シリコン版（B0/B1/B2）と基板が不明。LEDがGPIO25の基板かも不明</li><li>起動コードが未提供のため、TICK を既に設定しているか、割り込みベクタの内容は不明</li><li>画像で目視確認したのはp.167、169、523、524、525のみ。p.604、610（エラッタ）、p.131、p.521〜522（本文）は文字抽出だけで確認しており、画像では見ていない（pdftoppmが無くPyMuPDFで画像化した）</li><li>起動コードがタイマー（TIMER）を使っているか不明。使っていれば、TICK の再設定が影響する（F17）。この点は初回の提案で漏れ、レビューで見つかった</li></ul></div>
+</section>
+<section class="block" id="sec-facts" aria-labelledby="h-f">
+<h2 id="h-f">付録：資料の根拠</h2>
+<p class="lead">「照合済み」は、書かれたページに書かれた語句があることだけを示します。事実の文がその語句から正しく読めるかは、人が資料で確かめてください。</p>
+<div class="factgrid"><article class="fact" id="fact-F1">
+<h3><code>F1</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ウォッチドッグのカウンタは1 tickで2減る（論理誤り）。したがって LOAD には望みの値の2倍を書く</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">the watchdog counter is decremented twice per tick</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.610</strong> ・ 「<span class="phrase">Use double the desired value in LOAD</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 610</code></li></ul>
+
+</article><article class="fact" id="fact-F2">
+<h3><code>F2</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">RP2040B0、B1、B2 のすべてにこの誤り（E1）がある</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.610</strong> ・ 「<span class="phrase">Affects RP2040B0, RP2040B1, RP2040B2</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 610</code></li></ul>
+
+</article><article class="fact" id="fact-F3">
+<h3><code>F3</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">LOAD は 23:0 の24ビットで、最大設定は 0xffffff</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.523</strong> ・ 「<span class="phrase">The maximum setting is 0xffffff</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 523</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.524</strong> ・ 「<span class="phrase">Load the watchdog timer. The maximum setting is 0xffffff</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 524</code></li></ul>
+
+</article><article class="fact" id="fact-F4">
+<h3><code>F4</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">watchdog の tick は clk_ref から作られ、TICK レジスタで設定する。名目は 1 μs</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">The tick is configured using the TICK register</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">is driven from clk_ref</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li></ul>
+
+</article><article class="fact" id="fact-F5">
+<h3><code>F5</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">TICK レジスタは bit9 が ENABLE、bit8:0 が CYCLES（次の tick までの clk_tick サイクル数）</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.525</strong> ・ 「<span class="phrase">ENABLE: start / stop tick generation</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 525</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.525</strong> ・ 「<span class="phrase">CYCLES: Total number of clk_tick cycles before the next tick</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 525</code></li></ul>
+
+</article><article class="fact" id="fact-F6">
+<h3><code>F6</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">CTRL レジスタは bit30 が ENABLE（無効の間はタイマーが停止）、bit26/25/24 の PAUSE_DBG1/DBG0/JTAG は初期値1（デバッグ中は停止）</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.524</strong> ・ 「<span class="phrase">ENABLE: When not enabled the watchdog timer is paused</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 524</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.524</strong> ・ 「<span class="phrase">PAUSE_DBG0: Pause the watchdog timer when processor 0 is in debug mode</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 524</code></li></ul>
+
+</article><article class="fact" id="fact-F7">
+<h3><code>F7</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ウォッチドッグが作動したときにリセットされる対象は PSM の WDSEL で選ぶ。各ビットの初期値は0</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.169</strong> ・ 「<span class="phrase">Set to 1 if this peripheral should be reset when the watchdog fires</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 169</code></li></ul>
+
+</article><article class="fact" id="fact-F8">
+<h3><code>F8</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">PSM WDSEL のビット16:0は PROC1、PROC0、SIO、VREG_AND_CHIP_RESET、XIP、SRAM5〜0、ROM、BUSFABRIC、RESETS、CLOCKS、XOSC(1)、ROSC(0) である</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.169</strong> ・ 「<span class="phrase">VREG_AND_CHIP_RESET RW 0x0</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 169</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.169</strong> ・ 「<span class="phrase">Set to 1 if this peripheral should be reset when the watchdog fires</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 169</code></li></ul>
+
+</article><article class="fact" id="fact-F9">
+<h3><code>F9</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">資料のSDKサンプルは、ENABLEを落とし、ROSCとXOSC以外をWDSELに設定し、LOADを書いてからENABLEを立てる順で有効化する</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.522</strong> ・ 「<span class="phrase">Reset everything apart from ROSC and XOSC</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 522</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.522</strong> ・ 「<span class="phrase">hw_clear_bits(&amp;watchdog_hw-&gt;ctrl, WATCHDOG_CTRL_ENABLE_BITS);</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 522</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.522</strong> ・ 「<span class="phrase">hw_set_bits(&amp;watchdog_hw-&gt;ctrl, WATCHDOG_CTRL_ENABLE_BITS);</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 522</code></li></ul>
+
+</article><article class="fact" id="fact-F10">
+<h3><code>F10</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">カウンタを止めないためには定期的に値を書く。SDKの更新は LOAD への書き込み</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">The programmer must periodically write a value to the watchdog</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.522</strong> ・ 「<span class="phrase">watchdog_hw-&gt;load = load_value;</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 522</code></li></ul>
+
+</article><article class="fact" id="fact-F11">
+<h3><code>F11</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ウォッチドッグのレジスタの基準番地は 0x40058000、PSMは 0x40010000</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.523</strong> ・ 「<span class="phrase">The watchdog registers start at a base address of 0x40058000</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 523</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.167</strong> ・ 「<span class="phrase">The PSM registers start at a base address of 0x40010000</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 167</code></li></ul>
+
+</article><article class="fact" id="fact-F12">
+<h3><code>F12</code> <span class="tag tag-ok">画像で確認済みと記録</span></h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">オフセットは CTRL=0x000、LOAD=0x004、TICK=0x02c、PSM WDSEL=0x008</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.523</strong> ・ 「<span class="phrase">0x000 CTRL Watchdog control</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 523</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.523</strong> ・ 「<span class="phrase">0x004 LOAD Load the watchdog timer</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 523</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.523</strong> ・ 「<span class="phrase">0x02c TICK Controls the tick generator</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 523</code></li><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.167</strong> ・ 「<span class="phrase">0x008 WDSEL Set to 1 if this peripheral should be reset</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 167</code></li></ul>
+
+</article><article class="fact" id="fact-F13">
+<h3><code>F13</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ウォッチドッグ自体は rst_n_run でリセットされる。つまりRUNピンまたはDVDDの電源投入でリセットされる</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">The watchdog is reset by rst_n_run</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li></ul>
+
+</article><article class="fact" id="fact-F14">
+<h3><code>F14</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ブートロムは起動時にウォッチドッグのスクラッチレジスタの特定値を調べる。今回の変更はスクラッチを書かない</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.522</strong> ・ 「<span class="phrase">The bootrom checks the watchdog scratch registers for a magic number on boot</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 522</code></li></ul>
+
+</article><article class="fact" id="fact-F15">
+<h3><code>F15</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">エラッタE9: ウォッチドッグ再起動はXIPキャッシュを再有効化するため、RAMのみのUF2をキャッシュSRAMへ直接起動する場合に問題がある</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.604</strong> ・ 「<span class="phrase">the watchdog reset re-enables the cache</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 604</code></li></ul>
+
+</article><article class="fact" id="fact-F16">
+<h3><code>F16</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ブートロム版1,2,3は、シリコン版B0,B1,B2に対応する</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.131</strong> ・ 「<span class="phrase">correspond to the B0, B1 and B2 silicon revisions</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 131</code></li></ul>
+
+</article><article class="fact" id="fact-F17">
+<h3><code>F17</code> </h3>
+<div class="ai"><span class="tag tag-ai">AIの説明・意味は未検証</span><span class="txt">ウォッチドッグの tick はタイマー（TIMER）にも配られ、その基準時計として使われる</span></div>
+<ul class="plain cites"><li><span class="docname">RP2040 Datasheet（Release 13（Build date 19/11/2026））</span> ・ <strong>p.521</strong> ・ 「<span class="phrase">this tick is also distributed to the timer</span>」 <span class="tag tag-ok">照合済み（このページに語句あり）</span><br><code class="small cmd">python index_docs.py page &lt;索引&gt; rp2040-datasheet 521</code></li></ul>
+
+</article></div>
+</section>
+<section class="block" id="checks"><h2>機械照合の詳細</h2>
+<p class="muted">この照合は、記録された語句・ハッシュ・コード行・差分の適用可否を機械的に突き合わせたものです。提案の内容が正しいこと、安全であることは示しません。</p><details><summary>誤り（0 件）</summary><ul class="issues"><li>なし</li></ul></details><details><summary>警告（0 件）</summary><ul class="issues"><li>なし</li></ul></details><details><summary>照合済み（45 件）</summary><ul class="issues"><li><code>rp2040-datasheet</code> <code>DOC_HASH</code> 資料 rp2040-datasheet（RP2040 Datasheet 版 Release 13（Build date 19/11/2026））: 元ファイルと索引のハッシュが記録と一致し、索引の本文も元ファイルから作り直したものと一致</li><li><code>F1 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「the watchdog counter is decremented twice per tick」がある</li><li><code>F1 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.610 に「Use double the desired value in LOAD」がある</li><li><code>F2 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.610 に「Affects RP2040B0, RP2040B1, RP2040B2」がある</li><li><code>F3 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.523 に「The maximum setting is 0xffffff」がある</li><li><code>F3 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.524 に「Load the watchdog timer. The maximum setting is 0xffffff」がある</li><li><code>F4 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「The tick is configured using the TICK register」がある</li><li><code>F4 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「is driven from clk_ref」がある</li><li><code>F5 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.525 に「ENABLE: start / stop tick generation」がある</li><li><code>F5 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.525 に「CYCLES: Total number of clk_tick cycles before the next tick」がある</li><li><code>F6 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.524 に「ENABLE: When not enabled the watchdog timer is paused」がある</li><li><code>F6 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.524 に「PAUSE_DBG0: Pause the watchdog timer when processor 0 is in debug mode」がある</li><li><code>F7 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.169 に「Set to 1 if this peripheral should be reset when the watchdog fires」がある</li><li><code>F8 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.169 に「VREG_AND_CHIP_RESET RW 0x0」がある</li><li><code>F8 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.169 に「Set to 1 if this peripheral should be reset when the watchdog fires」がある</li><li><code>F9 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.522 に「Reset everything apart from ROSC and XOSC」がある</li><li><code>F9 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.522 に「hw_clear_bits(&amp;watchdog_hw-&gt;ctrl, WATCHDOG_CTRL_ENABLE_BITS);」がある</li><li><code>F9 の引用3</code> <code>ANCHOR</code> rp2040-datasheet p.522 に「hw_set_bits(&amp;watchdog_hw-&gt;ctrl, WATCHDOG_CTRL_ENABLE_BITS);」がある</li><li><code>F10 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「The programmer must periodically write a value to the watchdog」がある</li><li><code>F10 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.522 に「watchdog_hw-&gt;load = load_value;」がある</li><li><code>F11 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.523 に「The watchdog registers start at a base address of 0x40058000」がある</li><li><code>F11 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.167 に「The PSM registers start at a base address of 0x40010000」がある</li><li><code>F12 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.523 に「0x000 CTRL Watchdog control」がある</li><li><code>F12 の引用2</code> <code>ANCHOR</code> rp2040-datasheet p.523 に「0x004 LOAD Load the watchdog timer」がある</li><li><code>F12 の引用3</code> <code>ANCHOR</code> rp2040-datasheet p.523 に「0x02c TICK Controls the tick generator」がある</li><li><code>F12 の引用4</code> <code>ANCHOR</code> rp2040-datasheet p.167 に「0x008 WDSEL Set to 1 if this peripheral should be reset」がある</li><li><code>F13 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「The watchdog is reset by rst_n_run」がある</li><li><code>F14 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.522 に「The bootrom checks the watchdog scratch registers for a magic number on boot」がある</li><li><code>F15 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.604 に「the watchdog reset re-enables the cache」がある</li><li><code>F16 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.131 に「correspond to the B0, B1 and B2 silicon revisions」がある</li><li><code>F17 の引用1</code> <code>ANCHOR</code> rp2040-datasheet p.521 に「this tick is also distributed to the timer」がある</li><li><code>src/main.c</code> <code>FILE_HASH</code> src/main.c: ハッシュが記録と一致（改行は LF に統一して計算）</li><li><code>src/regs.h</code> <code>FILE_HASH</code> src/regs.h: ハッシュが記録と一致（改行は LF に統一して計算）</li><li><code>S1</code> <code>CODE_CITE</code> src/main.c:5 が引用と一致</li><li><code>S2</code> <code>CODE_CITE</code> src/main.c:5 が引用と一致</li><li><code>S4</code> <code>CODE_CITE</code> src/main.c:29 が引用と一致</li><li><code>S5</code> <code>SETTING_NUMBER</code> S5 の値の数値は引用した事実の中にある（値の選び方が適切かは未検証）</li><li><code>S6</code> <code>CODE_CITE</code> src/main.c:30 が引用と一致</li><li><code>S7</code> <code>CODE_CITE</code> src/main.c:32 が引用と一致</li><li><code>S13</code> <code>SETTING_NUMBER</code> S13 の値の数値は引用した事実の中にある（値の選び方が適切かは未検証）</li><li><code>S14</code> <code>CODE_CITE</code> src/main.c:31 が引用と一致</li><li><code>S15</code> <code>SETTING_NUMBER</code> S15 の値の数値は引用した事実の中にある（値の選び方が適切かは未検証）</li><li><code>S16</code> <code>CODE_CITE</code> src/regs.h:1 が引用と一致</li><li><code>C1</code> <code>DIFF_APPLIES</code> src/regs.h に差分を当てられる（内蔵の検査と git apply、一時フォルダで確認。作業コピーは未変更）</li><li><code>C2</code> <code>DIFF_APPLIES</code> src/main.c に差分を当てられる（内蔵の検査と git apply、一時フォルダで確認。作業コピーは未変更）</li></ul></details><details><summary>未照合（8 件）</summary><ul class="issues"><li><code>facts</code> <code>FACT_MEANING</code> 事実の文（text）が引用の語句から正しく読み取れているかは照合していない（意味は未検証）</li><li><code>settings</code> <code>SETTING_MEANING</code> 各設定項目の why と値の選び方が妥当かは照合していない（意味は未検証）</li><li><code>changes</code> <code>CHANGE_MEANING</code> 差分が意図どおりに動くか・副作用がないかは照合していない</li><li><code>V1</code> <code>VERIFY_NOT_RUN</code> V1（build）は未実施: 追加コードが目的のターゲット向けにビルドできる</li><li><code>V2</code> <code>VERIFY_NOT_RUN</code> V2（hardware）は未実施: メインループを止めると約500 msでリセットされる</li><li><code>V3</code> <code>VERIFY_NOT_RUN</code> V3（hardware）は未実施: 通常運転でループ周期が500 msに対して十分短く、勝手に再起動しない</li><li><code>V4</code> <code>VERIFY_NOT_RUN</code> V4（hardware）は未実施: 再起動後に再び監視が有効になり、2回目も止まれば再度リセットされる</li><li><code>V5</code> <code>VERIFY_NOT_RUN</code> V5（hardware）は未実施: デバッガ接続中は停止することの確認（誤った試験を避ける）</li></ul></details><details><summary>人の判断が必要（30 件）</summary><ul class="issues"><li><code>S1</code> <code>VALUE_COMPUTED</code> 値の数値 12 は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S2</code> <code>SETTING_UNKNOWN</code> S2（clock: 起動コードが実際に設定した clk_ref の周波数）は未確定</li><li><code>S3</code> <code>VALUE_COMPUTED</code> 値の数値 2, 0x0001fffc は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S4</code> <code>NOT_APPLICABLE</code> S4（pin）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S5</code> <code>NOT_APPLICABLE</code> S5（register_protection）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S7</code> <code>SETTING_UNKNOWN</code> S7（timing: LOAD値とループ周期）は未確定</li><li><code>S7</code> <code>VALUE_COMPUTED</code> 値の数値 1,000,000, 0xF4240, 500, 1000, 500 は引用した事実にない。why の式で求めた値なら、式を確かめる</li><li><code>S8</code> <code>NOT_APPLICABLE</code> S8（interrupt）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S9</code> <code>NOT_APPLICABLE</code> S9（dma）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S10</code> <code>SETTING_UNKNOWN</code> S10（memory_cache: 作動後の再起動とXIPキャッシュ（E9））は未確定</li><li><code>S11</code> <code>NOT_APPLICABLE</code> S11（power_mode）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S12</code> <code>NOT_APPLICABLE</code> S12（electrical）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S14</code> <code>NOT_APPLICABLE</code> S14（concurrency）は「当てはまらない」とされている。理由が自分の状況に合うか確かめる</li><li><code>S15</code> <code>ERRATA_NO_REVISION</code> シリコン版が未指定のため、どのエラッタが当てはまるか確定できない</li><li><code>S16</code> <code>SETTING_UNKNOWN</code> S16（device_variant: 型番・シリコン版・基板）は未確定</li><li><code>changes</code> <code>APPLY_GATE</code> コードの変更は提案にとどまる。適用するかは人が差分を読んで決める</li><li><code>R3</code> <code>REQ_INFERRED</code> R3 はAIが推定した要件: 「正常なループが各周回でカウンタを更新する」。依頼の意図に合うか確かめる</li><li><code>R4</code> <code>REQ_INFERRED</code> R4 はAIが推定した要件: 「再起動後も同じ監視が再び有効になる」。依頼の意図に合うか確かめる</li><li><code>target.revision</code> <code>NO_REVISION</code> シリコン版が未指定。エラッタと版による違いを確定できない</li><li><code>target.board</code> <code>NO_BOARD</code> ボードが未指定。ピン・クロック源・電気的条件はボードで変わる</li><li><code>human_gate[0]</code> <code>HUMAN_GATE</code> delay(1000000u) の1周回は、実機のビルド設定で何ミリ秒か。ループは500 msより十分短いか</li><li><code>human_gate[1]</code> <code>HUMAN_GATE</code> 起動コードは clk_ref=12 MHz を再起動のたびに設定し直し、TICK も再設定されるか</li><li><code>human_gate[2]</code> <code>HUMAN_GATE</code> WDSELをSDKサンプルと同じ「ROSC・XOSC以外すべて」にしてよいか（作動時にSIO・XIP・RAMなどがリセットされる）</li><li><code>unknowns[0]</code> <code>UNKNOWN</code> S2: 起動コードが設定する clk_ref の実際の周波数が不明</li><li><code>unknowns[1]</code> <code>UNKNOWN</code> S7: delay(1000000u) と1周回の実時間が不明（最適化・clk_sysに依存）</li><li><code>unknowns[2]</code> <code>UNKNOWN</code> S10: 起動方式（フラッシュ起動かRAM起動か）が不明で、E9の該当を決められない</li><li><code>unknowns[3]</code> <code>UNKNOWN</code> S16: シリコン版（B0/B1/B2）と基板が不明。LEDがGPIO25の基板かも不明</li><li><code>unknowns[4]</code> <code>UNKNOWN</code> 起動コードが未提供のため、TICK を既に設定しているか、割り込みベクタの内容は不明</li><li><code>unknowns[5]</code> <code>UNKNOWN</code> 画像で目視確認したのはp.167、169、523、524、525のみ。p.604、610（エラッタ）、p.131、p.521〜522（本文）は文字抽出だけで確認しており、画像では見ていない（pdftoppmが無くPyMuPDFで画像化した）</li><li><code>unknowns[6]</code> <code>UNKNOWN</code> 起動コードがタイマー（TIMER）を使っているか不明。使っていれば、TICK の再設定が影響する（F17）。この点は初回の提案で漏れ、レビューで見つかった</li></ul></details></section>
+</main>
+<footer><p>render_proposal.py が生成した単一の HTML です。外部への通信はありません。この照合は、記録された語句・ハッシュ・コード行・差分の適用可否を機械的に突き合わせたものです。提案の内容が正しいこと、安全であることは示しません。</p></footer>
+<script>
+(function(){
+'use strict';
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+var openedBeforeWriting = {};
+
+$$('.reveal').forEach(function(b){
+  b.addEventListener('click', function(){
+    var box = document.getElementById(b.getAttribute('aria-controls'));
+    var gate = b.closest('.gate');
+    var n = gate ? gate.getAttribute('data-n') : '';
+    var open = box.hidden;
+    if (open && !(n in openedBeforeWriting)) {
+      var ta = gate ? $('textarea', gate) : null;
+      openedBeforeWriting[n] = !(ta && ta.value.trim());
+    }
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.textContent = open ? 'AIの見解を閉じる' : 'AIの見解を開く';
+  });
+});
+
+var rows = $$('tr.srow'), filts = $$('.filt'), count = $('#filter-count');
+function applyFilter(f){
+  var shown = 0;
+  rows.forEach(function(r){
+    var on = (f === 'all' || r.getAttribute('data-status') === f);
+    r.hidden = !on;
+    if (on) shown++;
+  });
+  filts.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-filter') === f ? 'true' : 'false'); });
+  if (count) count.textContent = shown + ' / ' + rows.length + ' 件を表示';
+}
+filts.forEach(function(b){ b.addEventListener('click', function(){ applyFilter(b.getAttribute('data-filter')); }); });
+
+function revealTarget(){
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  var el = document.getElementById(id);
+  if (!el) return;
+  var row = el.closest('tr.srow');
+  if (row && row.hidden) applyFilter('all');
+}
+window.addEventListener('hashchange', revealTarget);
+
+function text(el){ return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function buildMarkdown(){
+  var out = [];
+  out.push('# 人が判断すること（記入）');
+  out.push('');
+  out.push('- 依頼: ' + text($('.request')));
+  out.push('- 書き出し: ' + new Date().toISOString());
+  out.push('');
+  $$('.gate').forEach(function(g, i){
+    var n = g.getAttribute('data-n');
+    var ans = $('textarea', g).value.trim();
+    var box = $('.aiview', g);
+    out.push('## 問い ' + (i + 1) + ': ' + text($('.gate-q', g)));
+    out.push('');
+    out.push('- なぜ人が判断するか: ' + text($('.gate-why', g)));
+    out.push('- 見るもの: ' + text($('.gate-look', g)));
+    out.push('- 自分の予想・判断:');
+    out.push('');
+    (ans ? ans.split(/\r?\n/) : ['（未記入）']).forEach(function(l){ out.push('    ' + l); });
+    out.push('');
+    if (box) {
+      if (n in openedBeforeWriting) {
+        out.push('- AIの見解: 開いた（' + (openedBeforeWriting[n] ? '自分の判断を書く前に開いた' : '書いてから開いた') + '）');
+        out.push('- AIの見解（未検証）: ' + text($('.txt', box)));
+      } else {
+        out.push('- AIの見解: 開いていない');
+      }
+      out.push('');
+    }
+  });
+  return out.join('\n') + '\n';
+}
+var exp = $('#export-md'), mdOut = $('#md-out'), note = $('#export-note');
+if (exp) exp.addEventListener('click', function(){
+  var md = buildMarkdown();
+  mdOut.value = md;
+  mdOut.hidden = false;
+  try {
+    var blob = new Blob([md], {type: 'text/markdown;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'proposal-judgement.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    note.textContent = 'proposal-judgement.md として保存しました。保存されない場合は下の欄から写してください。';
+  } catch (e) {
+    note.textContent = '保存できませんでした。下の欄から写してください。';
+  }
+});
+applyFilter('all');
+revealTarget();
+})();
+</script>
+</body>
+</html>

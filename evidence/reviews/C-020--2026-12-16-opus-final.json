@@ -1,0 +1,13 @@
+{
+ "claim": "C-020",
+ "claim_sha256": "4b7cc9fdcd880b0c4be3713012b4577d3483006ac6d6e911f14888e5e29ab2fc",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "Bainbridge 1983 PDF（pdftotext）: 'automatic systems should fail obviously' : anchor一致。位置は 2.1 Monitoring 内（locator 1.1.3/2.1 と一致）",
+  "同上 1.1.3 : 'impossible for even a highly motivated human being to maintain effective visual attention ... for more than about half an hour' : 「意欲のある人でも長く保てず」と一致",
+  "同上 1.1.3 : 'require him to make a log, Unfortunately people can write down numbers without noticing what they are' : 「記録を義務づけても中身を見ずに書ける」と一致"
+ ],
+ "note": "1〜3件は根拠なしと主張側で明示。規則行: kit/AGENTS.template.md:40『人に監視や一括承認を頼まない…判断が必要な1〜3点だけを渡す』[C-020] = 一部（前半は支持。『1〜3点』は主張では運用上の判断と明記されているが、規則行では番号の直前にあり根拠付きに見える。行内に『件数は運用上の目安』と添えるとよい。実害は小）。kit/skills/keep-judgement/SKILL.md:45『確認欄や承認の回数を増やして、注意を保てたとみなさない』[C-020] = 支持（log の指摘に対応）。"
+}

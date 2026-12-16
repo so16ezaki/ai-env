@@ -1,0 +1,11 @@
+{
+ "claim": "C-011",
+ "claim_sha256": "d10e652b0a82629be31c8aa6380fc63df991f6a99efcff35e8d3d826e8fc4853",
+ "by": "agent:claude-opus (blind subagent)",
+ "at": "2026-12-16T15:45:00Z",
+ "verdict": "accept",
+ "checked": [
+  "訂正後の本文を原典の該当箇所と再照合"
+ ],
+ "note": "一括監査での指摘を直した版の再確認。"
+}

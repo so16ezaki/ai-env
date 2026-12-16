@@ -1,0 +1,14 @@
+{
+ "claim": "C-001",
+ "claim_sha256": "ca691bdc697c99f24db0c30f553d4ca5b26186a88d415679e4576137cc287332",
+ "by": "agent:claude-opus (independent subagent)",
+ "at": "2026-12-16T21:00:00Z",
+ "verdict": "accept",
+ "checked": [
+  "https://arxiv.org/abs/2310.01798 : アンカー 'LLMs struggle to self-correct their responses' : 抄録に逐語であり（'In the context of reasoning' に続く）",
+  "https://arxiv.org/abs/2310.01798 : 'without external feedback' / 'at times, their performance even degrades after self-correction' : 論拠の『外部の指摘なし』『悪化する場合もある』『推論課題』と一致",
+  "https://arxiv.org/abs/2406.01297 : アンカー 'no prior work demonstrates successful self-correction' : 逐語であり。続きは 'with feedback from prompted LLMs, except for studies in tasks that are exceptionally suited for self-correction'",
+  "https://arxiv.org/abs/2406.01297 : '(2) self-correction works well in tasks that can use reliable external feedback' / '(3) large-scale fine-tuning enables self-correction' : 論拠と限界（自己修正向きの課題・追加学習モデル）に反映されている。critically survey＝調査論文で一致"
+ ],
+ "note": "数字・対象・条件とも原文どおり。限界も原文の例外2つを拾っている。規則: kit/AGENTS.template.md:32『見直しだけを監査と呼ばない。外からの信号で確かめる』[C-001] は支持。"
+}
