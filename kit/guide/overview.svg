@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">AI開発環境の層</title><desc id="desc">根源目的から、管理原則と案件の要求を並べて考える。両方を満たす手段を選び、試験と実際の利用で目的の達成を確かめる。</desc>
+<g font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FAFCFD" stroke="none" stroke-width="2"/>
+<rect x="64" y="41" width="9" height="54" rx="0" fill="#006D65" stroke="none" stroke-width="2"/>
+<text x="99" y="86" fill="#112D46" font-size="47" font-weight="700" text-anchor="start">AI開発環境の層</text>
+<text x="1536" y="80" fill="#445F74" font-size="24" font-weight="700" text-anchor="end">設計の全体像　/　01</text>
+<rect x="64" y="130" width="1472" height="100" rx="14" fill="#112D46" stroke="none" stroke-width="2"/>
+<g transform="translate(99 161) scale(1)">
+<path d="M34 19A15 15 0 1 1 21 4 M26 19A7 7 0 1 1 19 12 M19 19L32 6 M27 11V5L33 0V6H39L33 11Z" fill="none" stroke="#83E5D2" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="158" y="192" fill="#83E5D2" font-size="33" font-weight="700" text-anchor="start">根源目的</text>
+<path d="M330 154V206" fill="none" stroke="#59778E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="372" y="192" fill="#FFFFFF" font-size="36" font-weight="700" text-anchor="start">誰が、どんな場面で、何を達成したいか</text>
+<path d="M800 230V249 M424 258V249H1176V258" fill="none" stroke="#536F83" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(424 271) rotate(90)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<path transform="translate(1176 271) rotate(90)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<rect x="64" y="274" width="720" height="268" rx="14" fill="#FFFFFF" stroke="#AFD7D0" stroke-width="2"/>
+<rect x="65" y="275" width="718" height="68" rx="13" fill="#DDF3EF" stroke="none" stroke-width="2"/>
+<rect x="65" y="325" width="718" height="18" rx="0" fill="#DDF3EF" stroke="none" stroke-width="2"/>
+<g transform="translate(91 291) scale(0.92)">
+<path d="M19 2 Q25 7 34 8V18Q34 29 19 37Q4 29 4 18V8Q13 7 19 2ZM11 18L17 24L27 13" fill="none" stroke="#006D65" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="142" y="320" fill="#006D65" font-size="31" font-weight="700" text-anchor="start">管理原則</text>
+<text x="754" y="319" fill="#006D65" font-size="23" font-weight="600" text-anchor="end">AIに任せるときの4つの観点</text>
+<rect x="816" y="274" width="720" height="268" rx="14" fill="#FFFFFF" stroke="#B6CCEB" stroke-width="2"/>
+<rect x="817" y="275" width="718" height="68" rx="13" fill="#E6EFFD" stroke="none" stroke-width="2"/>
+<rect x="817" y="325" width="718" height="18" rx="0" fill="#E6EFFD" stroke="none" stroke-width="2"/>
+<g transform="translate(843 291) scale(0.92)">
+<path d="M12 5H5V36H33V5H26M13 2H25V9H13ZM11 17L14 20L18 15M23 18H28M11 27L14 30L18 25M23 28H28" fill="none" stroke="#2355A0" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="894" y="320" fill="#2355A0" font-size="31" font-weight="700" text-anchor="start">プロジェクト要求</text>
+<text x="1506" y="319" fill="#2355A0" font-size="23" font-weight="600" text-anchor="end">解説動画の例</text>
+<text x="94" y="381" fill="#006D65" font-size="26" font-weight="700" text-anchor="start">セキュリティ</text>
+<text x="300" y="381" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">扱う情報と操作権限を絞る</text>
+<path d="M94 395H754" fill="none" stroke="#DDEBE9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="427" fill="#006D65" font-size="26" font-weight="700" text-anchor="start">追跡性</text>
+<text x="300" y="427" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">根拠・変更・判断の経緯をたどれる</text>
+<path d="M94 441H754" fill="none" stroke="#DDEBE9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="473" fill="#006D65" font-size="26" font-weight="700" text-anchor="start">試験・検証</text>
+<text x="300" y="473" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">仕様と利用目的の両方を確かめる</text>
+<path d="M94 487H754" fill="none" stroke="#DDEBE9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="519" fill="#006D65" font-size="26" font-weight="700" text-anchor="start">人による監督</text>
+<text x="300" y="519" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">委任範囲と停止・承認の責任者を決める</text>
+<text x="848" y="390" fill="#2355A0" font-size="26" font-weight="700" text-anchor="start">成功条件</text>
+<text x="1000" y="390" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">初見の人が機体の動く仕組みを説明できる</text>
+<path d="M848 410H1504" fill="none" stroke="#DEE7F3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="848" y="450" fill="#2355A0" font-size="26" font-weight="700" text-anchor="start">必須条件</text>
+<text x="1000" y="450" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">未公開の映像を外部サービスに送らない</text>
+<path d="M848 470H1504" fill="none" stroke="#DEE7F3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="848" y="510" fill="#2355A0" font-size="26" font-weight="700" text-anchor="start">希望</text>
+<text x="1000" y="510" fill="#243F55" font-size="24" font-weight="500" text-anchor="start">使い慣れた編集環境を優先する</text>
+<path d="M424 543V564H1176V543 M800 564V571" fill="none" stroke="#536F83" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(800 585) rotate(90)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<rect x="64" y="588" width="1472" height="116" rx="13" fill="#EDF2F6" stroke="#CFDCE5" stroke-width="2"/>
+<g transform="translate(98 626) scale(1)">
+<path d="M2 7H9M16 7H36M2 19H23M30 19H36M2 31H13M20 31H36M9 3H16V11H9ZM23 15H30V23H23ZM13 27H20V35H13Z" fill="none" stroke="#445F74" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="157" y="657" fill="#112D46" font-size="32" font-weight="700" text-anchor="start">実現手段</text>
+<path d="M330 610V682" fill="none" stroke="#BFCDDA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="372" y="637" fill="#112D46" font-size="31" font-weight="700" text-anchor="start">規則・スキル・ツール・権限設定・試験方法・評価方法・人の確認</text>
+<text x="372" y="680" fill="#445F74" font-size="25" font-weight="600" text-anchor="start">必須条件と権限を守り、効果を比べて手段を選び直す。</text>
+<path d="M800 705V724" fill="none" stroke="#536F83" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(800 737) rotate(90)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<rect x="64" y="740" width="1472" height="90" rx="13" fill="#FFFFFF" stroke="#C6D7E1" stroke-width="2"/>
+<g transform="translate(98 766) scale(1)">
+<path d="M3 4H35V34H3ZM15 12L26 19L15 26Z" fill="none" stroke="#445F74" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="157" y="797" fill="#112D46" font-size="31" font-weight="700" text-anchor="start">実行と評価</text>
+<path d="M330 757V813" fill="none" stroke="#C4D3DE" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="372" y="795" fill="#112D46" font-size="28" font-weight="700" text-anchor="start">AIが制作・試験</text>
+<path d="M606 785H657" fill="none" stroke="#536F83" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(670 785) rotate(0)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<text x="707" y="795" fill="#112D46" font-size="28" font-weight="700" text-anchor="start">利用場面で確認</text>
+<path d="M956 785H1007" fill="none" stroke="#536F83" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1020 785) rotate(0)" d="M0 0 L-16 -9 V9 Z" fill="#536F83"/>
+<text x="1058" y="795" fill="#006D65" font-size="28" font-weight="700" text-anchor="start">結果を記録し、改善へ</text>
+<text x="66" y="875" fill="#445F74" font-size="21" font-weight="500" text-anchor="start">本取り組みでの整理　｜　ISO/IEC 42001・25010・25019、NIST AI RMF 1.0、OECD AI原則を参考に作成</text>
+<text x="1536" y="875" fill="#006D65" font-size="21" font-weight="700" text-anchor="end">根拠　図05</text>
+</g></svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">AI活用を管理する4つの観点の根拠</title><desc id="desc">目的と利用場面を先に定め、AIの管理と、成果物に求める品質を分けて考える。</desc>
+<g font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FAFCFD" stroke="none" stroke-width="2"/>
+<rect x="64" y="41" width="9" height="54" rx="0" fill="#006D65" stroke="none" stroke-width="2"/>
+<text x="99" y="86" fill="#112D46" font-size="47" font-weight="700" text-anchor="start">AI活用を管理する4つの観点の根拠</text>
+<text x="1536" y="80" fill="#445F74" font-size="24" font-weight="700" text-anchor="end">図01の補足　/　05</text>
+<rect x="64" y="128" width="1472" height="84" rx="12" fill="#112D46" stroke="none" stroke-width="2"/>
+<text x="96" y="181" fill="#FFFFFF" font-size="29" font-weight="700" text-anchor="start">目的と利用場面を先に定め、AIの管理と、成果物に求める品質を分けて考える。</text>
+<text x="91" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">管理の観点</text>
+<text x="428" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">原典の要点</text>
+<text x="1080" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">今回の設計への反映</text>
+<rect x="64" y="290" width="1472" height="464" rx="12" fill="#FFFFFF" stroke="#CFDDE4" stroke-width="2"/>
+<rect x="65" y="291" width="333" height="462" rx="11" fill="#E1F3EF" stroke="none" stroke-width="2"/>
+<rect x="373" y="291" width="25" height="462" rx="0" fill="#E1F3EF" stroke="none" stroke-width="2"/>
+<path d="M398 291V753 M1050 291V753" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="338" fill="#006D65" font-size="29" font-weight="700" text-anchor="start">セキュリティ</text>
+<text x="91" y="377" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">何を渡し、何を許すか</text>
+<text x="428" y="335" fill="#006D65" font-size="23" font-weight="700" text-anchor="start">AI事業者ガイドライン 第1.2版　U-4・U-5</text>
+<text x="428" y="376" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">個人情報や機密情報の不適切な入力を防ぐ。</text>
+<text x="1080" y="335" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">使える素材と送信先を絞り、</text>
+<text x="1080" y="376" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">実際の操作権限を確かめる。</text>
+<path d="M65 406H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="454" fill="#006D65" font-size="29" font-weight="700" text-anchor="start">追跡性</text>
+<text x="91" y="493" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">後から説明できるか</text>
+<text x="428" y="451" fill="#006D65" font-size="23" font-weight="700" text-anchor="start">OECD AI原則 1.5　／　NIST Measure 2.1</text>
+<text x="428" y="492" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">データ・処理・判断や試験条件を記録する。</text>
+<text x="1080" y="451" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">出典の版、変更理由、試験結果を</text>
+<text x="1080" y="492" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">必要な範囲で残す。</text>
+<path d="M65 522H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="570" fill="#006D65" font-size="29" font-weight="700" text-anchor="start">試験・検証</text>
+<text x="91" y="609" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">実際に役に立つか</text>
+<text x="428" y="567" fill="#006D65" font-size="23" font-weight="700" text-anchor="start">NIST Measure 2.3・2.5　／　ISO/IEC 25019</text>
+<text x="428" y="608" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">使う場面に近い条件で性能や妥当性を確かめる。</text>
+<text x="1080" y="567" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">仕様への適合と、利用者が目的を</text>
+<text x="1080" y="608" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">達成できたかを両方調べる。</text>
+<path d="M65 638H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="686" fill="#006D65" font-size="29" font-weight="700" text-anchor="start">人による監督</text>
+<text x="91" y="725" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">誰が介入できるか</text>
+<text x="428" y="683" fill="#006D65" font-size="23" font-weight="700" text-anchor="start">NIST Govern 3.2・Map 3.5・Manage 2.4</text>
+<text x="428" y="724" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">監督の役割、手順、停止の責任を明確にする。</text>
+<text x="1080" y="683" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">AIに任せる範囲と、停止や公開を</text>
+<text x="1080" y="724" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">判断する人を決める。</text>
+<text x="66" y="809" fill="#112D46" font-size="25" font-weight="700" text-anchor="start">4観点は今回の選択。NIST AI RMF 1.0 の4機能は Govern・Map・Measure・Manage。</text>
+<text x="66" y="859" fill="#445F74" font-size="21" font-weight="500" text-anchor="start">層の整理には ISO/IEC 42001:2023（AIの管理）、25010:2023（製品品質）、25019:2023（利用時の品質）の公開概要を参照。</text>
+</g></svg>

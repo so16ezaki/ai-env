@@ -16,6 +16,7 @@ kit/INSTALL.md            再現・変換の手順（エージェントが実行
 kit/AGENTS.template.md    導入先に置く規則（常に読まれるので短く保つ）
 kit/PLACEMENT.md          置き場所の細則（物を作る前に読む）
 kit/principles/           管理の観点
+kit/guide/                層と改善ループの図、原典との対応、説明用の仮想例
 kit/rules/                試験と目的がずれたときの改善手順
 kit/templates/            案件の要求、比較評価、索引の書式
 kit/prompts/              引き継ぎと再開の依頼例

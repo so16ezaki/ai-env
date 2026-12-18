@@ -5,6 +5,8 @@ AIの出力は、確かめるまで「主張」として扱う。確かめる手
 
 **v0.2**　[主な更新](docs/CHANGES.md) ｜ [目的と要求の書式](kit/templates/requirements.md) ｜ [作業の再開](kit/INSTALL.md#再開する)
 
+[AI開発環境の層](kit/guide/overview.svg) ｜ [改善ループ](kit/guide/improvement.svg) ｜ [図の読み方](kit/guide/README.md) ｜ [原典と適用範囲](kit/guide/references.md)
+
 成功を判断できる利用場面と必須条件を確認し、道具や手順は見直せるようにします。試験を通っても目的に届かないときは、[目的と結果の照合](kit/skills/outcome-review/SKILL.md) で見落とした場面を探します。
 
 **先に知っておくこと**

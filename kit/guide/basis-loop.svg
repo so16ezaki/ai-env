@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">試験に合格しても改善を続ける理由</title><desc id="desc">評価方法が目的を測れているかを確かめる。結果がずれたら、原因に応じて戻る先を選ぶ。</desc>
+<g font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FAFCFD" stroke="none" stroke-width="2"/>
+<rect x="64" y="41" width="9" height="54" rx="0" fill="#2355A0" stroke="none" stroke-width="2"/>
+<text x="99" y="86" fill="#112D46" font-size="47" font-weight="700" text-anchor="start">試験に合格しても改善を続ける理由</text>
+<text x="1536" y="80" fill="#445F74" font-size="24" font-weight="700" text-anchor="end">図02の補足　/　06</text>
+<rect x="64" y="128" width="1472" height="84" rx="12" fill="#112D46" stroke="none" stroke-width="2"/>
+<text x="96" y="181" fill="#FFFFFF" font-size="29" font-weight="700" text-anchor="start">評価方法が目的を測れているかを確かめる。結果がずれたら、原因に応じて戻る先を選ぶ。</text>
+<text x="91" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">見直す点</text>
+<text x="428" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">原典の要点</text>
+<text x="1080" y="269" fill="#445F74" font-size="25" font-weight="700" text-anchor="start">今回の設計への反映</text>
+<rect x="64" y="290" width="1472" height="464" rx="12" fill="#FFFFFF" stroke="#CFDDE4" stroke-width="2"/>
+<rect x="65" y="291" width="333" height="462" rx="11" fill="#E6EFFD" stroke="none" stroke-width="2"/>
+<rect x="373" y="291" width="25" height="462" rx="0" fill="#E6EFFD" stroke="none" stroke-width="2"/>
+<path d="M398 291V753 M1050 291V753" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="338" fill="#2355A0" font-size="29" font-weight="700" text-anchor="start">仕様と利用目的</text>
+<text x="91" y="377" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">何が確認できたか</text>
+<text x="428" y="335" fill="#2355A0" font-size="23" font-weight="700" text-anchor="start">NASA Systems Engineering Handbook　§5.3・5.4</text>
+<text x="428" y="376" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">仕様への適合と利用場面での有用性を区別する。</text>
+<text x="1080" y="335" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">映像が音声に合っていても、</text>
+<text x="1080" y="376" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">視聴者の理解度は別に確かめる。</text>
+<path d="M65 406H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="454" fill="#2355A0" font-size="29" font-weight="700" text-anchor="start">評価方法</text>
+<text x="91" y="493" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">物差しは適切か</text>
+<text x="428" y="451" fill="#2355A0" font-size="23" font-weight="700" text-anchor="start">NIST AI RMF 1.0　Measure 1.2・2.13</text>
+<text x="428" y="492" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">評価に使う指標と手順の有効性も点検する。</text>
+<text x="1080" y="451" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">用語を覚えるだけで合格できるなら、</text>
+<text x="1080" y="492" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">動く理由を説明する課題を加える。</text>
+<path d="M65 522H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="570" fill="#2355A0" font-size="29" font-weight="700" text-anchor="start">規則・スキル</text>
+<text x="91" y="609" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">別の正解を妨げないか</text>
+<text x="428" y="567" fill="#2355A0" font-size="23" font-weight="700" text-anchor="start">Anthropic　エージェント評価手順 Step 5</text>
+<text x="428" y="608" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">手順を固定した採点は有効な別解を逃し得る。</text>
+<text x="1080" y="567" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">守るべき制約を保ち、文字数制限の</text>
+<text x="1080" y="608" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">有無で説明の伝わり方を比べる。</text>
+<path d="M65 638H1535" fill="none" stroke="#CBDAE2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="686" fill="#2355A0" font-size="29" font-weight="700" text-anchor="start">再評価</text>
+<text x="91" y="725" fill="#243F55" font-size="23" font-weight="500" text-anchor="start">改善したと言えるか</text>
+<text x="428" y="683" fill="#2355A0" font-size="23" font-weight="700" text-anchor="start">OpenAIの評価ガイド　／　NIST Manage 4.2</text>
+<text x="428" y="724" fill="#112D46" font-size="25" font-weight="600" text-anchor="start">目的と指標を決め、継続して比較・評価する。</text>
+<text x="1080" y="683" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">基準の変更理由を記録し、新基準で</text>
+<text x="1080" y="724" fill="#243F55" font-size="25" font-weight="600" text-anchor="start">変更前と変更後の両方を試す。</text>
+<text x="66" y="809" fill="#112D46" font-size="25" font-weight="700" text-anchor="start">守る境界を明確にして、実装の選択には裁量を残す。制約を減らす効果は課題ごとに検証する。</text>
+<text x="66" y="859" fill="#445F74" font-size="21" font-weight="500" text-anchor="start">実践例　OpenAI「Harness engineering」 ／ Anthropic「Demystifying evals for AI agents」　　動画は説明用の仮想例。</text>
+</g></svg>
