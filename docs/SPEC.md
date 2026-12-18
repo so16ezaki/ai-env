@@ -1,4 +1,4 @@
-# 仕様 v0.1
+# 仕様 v0.2
 
 ## 目的（外れるものは作らない）
 1. **環境キット**: AIを信じすぎず、性能は引き出す個人・汎用の作業環境を、他PCのエージェントが md を読むだけで再現・変換できる。各規則は信用できる出典までたどれる。
@@ -15,20 +15,29 @@ README.md                 人向けの入口
 kit/INSTALL.md            再現・変換の手順（エージェントが実行）
 kit/AGENTS.template.md    導入先に置く規則（常に読まれるので短く保つ）
 kit/PLACEMENT.md          置き場所の細則（物を作る前に読む）
+kit/principles/           管理の観点
+kit/rules/                試験と目的がずれたときの改善手順
+kit/templates/            案件の要求、比較評価、索引の書式
+kit/prompts/              引き継ぎと再開の依頼例
 kit/skills/<name>/        Agent Skills 形式のスキル
 evidence/claims/C-NNN.md  主張（1ファイル1件）
 evidence/reviews/*.json   判定
 tools/check_evidence.py   台帳の検査（通信しない）
+tools/resume.py           顧客を指定して再開の入口をたどる（読み取り専用）
 tools/fetch_sources.py    出典の取得。通信する唯一のファイル。既定では導入しない
 docs/                     仕様、試行結果、見本（examples/）
 ```
-導入先のフォルダ構成は `kit/AGENTS.template.md` の「置き場所」の表、中の作り方は `kit/PLACEMENT.md`。`.ai-env/` はキット本体だけで、丸ごと入れ替えられる。利用者の記録は次に置き、更新時に触らない:
+導入先のフォルダ構成は `kit/AGENTS.template.md` の「置き場所」の表、中の作り方は `kit/PLACEMENT.md`。`.ai-env/` はキット本体を置く場所で、更新時は配布物と追加物を区別する。利用者の記録は次に置き、更新時に触らない。
 ```
 records/human/            人の決定、分野区分
-records/<顧客>/           確かめた結論（evidence/）、資料リンク表
+records/<顧客>/           確かめた結論（evidence/）、資料リンク表、案件の要求・評価・決定と索引
 records/_common/          特定の顧客の情報を含まない結論と資料リンク表
 ```
 **前提はプレーンなPython（3.10以上）とターミナルだけ。** サーバーを起動しない。外部通信は `tools/fetch_sources.py` だけに置き、既定では導入しない。追加の道具は「あれば使う」に留め、ないときの手段を必ず用意する。Windows / macOS / Linux。入出力は常に UTF-8。
+
+## 目的に対する評価
+
+[管理の4観点](../kit/principles/management.md) は複数の要求に共通する。案件の必須条件と希望は個別に確認する。手段には規則、試験、スキルが含まれ、一つの手段で複数の観点を支えてよい。[改善手順](../kit/rules/improvement.md) は失敗や目的とのずれがあるときに参照する。既存の根拠台帳と人の判定は書き換えない。[変更点](CHANGES.md) も参照。
 
 ## A. 主張ファイル（OKF v0.3 準拠）
 frontmatter は `key: value` を1行ずつ書き、値は「JSON」または「引用符なしの文字列」に限る。JSONはYAMLとしても有効なので、OKFとして読め、標準ライブラリでも解析できる。

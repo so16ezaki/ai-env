@@ -3,8 +3,12 @@
 AIの出力は、確かめるまで「主張」として扱う。確かめる手段を先に渡し、その範囲ではAIに最後まで任せる。
 この方針を、別のPCのエージェントが読んで再現できるように書いたMarkdownと、少量の検査スクリプトです。
 
+**v0.2**　[主な更新](docs/CHANGES.md) ｜ [目的と要求の書式](kit/templates/requirements.md) ｜ [作業の再開](kit/INSTALL.md#再開する)
+
+成功を判断できる利用場面と必須条件を確認し、道具や手順は見直せるようにします。試験を通っても目的に届かないときは、[目的と結果の照合](kit/skills/outcome-review/SKILL.md) で見落とした場面を探します。
+
 **先に知っておくこと**
-- 試したのは、WindowsとClaude系のモデル、架空の環境だけです。Copilotなど他の製品と、実際の業務環境では試していません。
+- 従来のモデル試行はWindows上の架空の環境で行いました。v0.2 の自動検査と、実際の業務環境や複数製品での運用評価は別です。
 - 規則の根拠の判定は、すべてAIによるものです。人が確かめたものは0件です。
 - 使い続けて判断力が保たれるか、仕事が速くなるかは、測っていません。
 
@@ -32,6 +36,10 @@ AIに任せるほど、AIの誤りを見抜く力は育ちにくくなります�
 | [kit/INSTALL.md](kit/INSTALL.md) | 再現・変換の手順 |
 | [kit/AGENTS.template.md](kit/AGENTS.template.md) | 導入先に置く作業規則 |
 | [kit/PLACEMENT.md](kit/PLACEMENT.md) | フォルダの中の作り方と名前の付け方 |
+| [kit/principles/management.md](kit/principles/management.md) | 管理の4観点と、人の決定・許可の区別 |
+| [kit/rules/improvement.md](kit/rules/improvement.md) | 試験と目的がずれたときの比較と再試験 |
+| [kit/prompts/handoff.md](kit/prompts/handoff.md) | 別の担当やモデルへの引き継ぎ |
+| [tools/resume.py](tools/resume.py) | 指定した顧客の成果物と作業メモを表示する |
 | [kit/skills/code-map](kit/skills/code-map/SKILL.md) | コードを操作できる地図にし、自己監査する |
 | [kit/skills/doc-grounded-change](kit/skills/doc-grounded-change/SKILL.md) | 資料とコードから、根拠をページ（改ページの残らない資料では行）までたどれる実装案を作る |
 | [kit/skills/keep-judgement](kit/skills/keep-judgement/SKILL.md) | 効率化しながら、人の判断力を保つ |
